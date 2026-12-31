@@ -1,0 +1,53 @@
+"""Registry of deterministic publication-grade templates for SatPlanFigure."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Callable, Dict, List
+
+from . import (
+    t01_grid_heatmap_sat_planning,
+    t02_aeos_imaging_downlink_gantt,
+    t03_constellation_isl_ttc_net,
+    t04_alns_operator_evolution,
+    t05_or_dolan_more_benchmark,
+    t06_slew_vtw_disjunctive_graph,
+    t07_multiobj_pareto_scheduling,
+    t08_mse_policy_phase_diagram,
+)
+
+_MODULES = [
+    t01_grid_heatmap_sat_planning,
+    t02_aeos_imaging_downlink_gantt,
+    t03_constellation_isl_ttc_net,
+    t04_alns_operator_evolution,
+    t05_or_dolan_more_benchmark,
+    t06_slew_vtw_disjunctive_graph,
+    t07_multiobj_pareto_scheduling,
+    t08_mse_policy_phase_diagram,
+]
+
+TEMPLATE_REGISTRY: Dict[str, object] = {m.TEMPLATE_META["id"]: m for m in _MODULES}
+TEMPLATE_BY_NAME: Dict[str, object] = {m.TEMPLATE_META["name"]: m for m in _MODULES}
+
+
+def list_templates(query: str = "", topic: str = "") -> List[Dict[str, object]]:
+    out = []
+    q = query.strip().lower()
+    t = topic.strip().lower()
+    for m in _MODULES:
+        meta = dict(m.TEMPLATE_META)
+        if t and t not in meta["topics"]:
+            continue
+        if q and q not in f"{meta['name']} {meta['title']} {meta['caption']} {' '.join(meta['topics'])}".lower():
+            continue
+        out.append(meta)
+    return out
+
+
+def render_template(template_key: str, out_stem: Path, profile_id: str = "") -> Dict[str, Path]:
+    mod = TEMPLATE_REGISTRY.get(template_key) or TEMPLATE_BY_NAME.get(template_key)
+    if mod is None:
+        raise KeyError(f"Unknown template: {template_key}")
+    prof = profile_id or mod.TEMPLATE_META.get("profile", "nature-science")
+    return mod.render(out_stem, profile_id=prof)

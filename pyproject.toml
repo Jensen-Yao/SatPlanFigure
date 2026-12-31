@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "satplan-figure"
+version = "0.1.0"
+description = "Curated top-journal scientific figure library, deterministic plotting templates, and hard QA critic for satellite mission planning, constellation networking, and operations research."
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+dependencies = [
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "Pillow>=10.0",
+    "PyMuPDF>=1.23",
+    "requests>=2.31",
+    "networkx>=3.2",
+]
+
+[project.optional-dependencies]
+geo = ["cartopy>=0.22"]
+cv = ["opencv-python-headless>=4.8"]
+
+[project.scripts]
+satplan-figure = "satplan_figure.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["satplan_figure*"]

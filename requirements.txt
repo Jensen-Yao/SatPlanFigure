@@ -1,0 +1,8 @@
+matplotlib>=3.8
+numpy>=1.26
+scipy>=1.11
+Pillow>=10.0
+PyMuPDF>=1.23
+requests>=2.31
+networkx>=3.2
+opencv-python-headless>=4.8

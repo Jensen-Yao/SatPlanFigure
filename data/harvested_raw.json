@@ -1,0 +1,510 @@
+[
+  {
+    "id": "arxiv_2608_24471_f1",
+    "source_kind": "arxiv-eprint-vector",
+    "title": "Implicit Q-learning-bootstrapped ant colony optimization for maritime moving-target observation scheduling with agile satellites",
+    "caption": "Convergence comparison on Scenes 02, 05, and 08. Each curve is the mean best-so-far weighted objective value $F$ over 20 independent runs, and the shaded band denotes $ 1$ standard deviation.",
+    "figure_label": "Figure (2608.24471)",
+    "authors": "He Wang, Junyu Wu, Yeye Liu, Yifan Zhou, Jie M. Zhang et al.",
+    "journal": "Aerospace Science and Technology",
+    "journal_tier": "cas-1-top",
+    "year": 2026,
+    "doi": "10.1016/j.ast.2026.113899",
+    "arxiv_id": "2608.24471",
+    "paper_url": "https://doi.org/10.1016/j.ast.2026.113899",
+    "license": "CC BY-NC-ND 4.0",
+    "topics": [
+      "sat-mission-planning",
+      "intelligent-optimization"
+    ],
+    "figure_type": "benchmark-pareto",
+    "image": "figures/arxiv_2608_24471_f1.webp",
+    "width": 1058,
+    "height": 1380,
+    "quality_score": 82.7,
+    "is_vector_origin": true,
+    "visual_metrics": {
+      "sharpness": 1691.2,
+      "colorfulness": 35.5,
+      "white_ratio": 0.675
+    }
+  },
+  {
+    "id": "arxiv_2302_07181_f1",
+    "source_kind": "arxiv-eprint-vector",
+    "title": "Quantum Algorithms Applied to Satellite Mission Planning for Earth Observation",
+    "caption": "(a) The reinforcement learning PPO model used to solve the mission planning problem. The state of the model encompasses the data of 100 requests, which are fed into the MLP agent to output an action (one request that is selected to complete), which then feeds into the environment (clip equation), generates an appropriate reward, and updates the state. (b) Quantum-hybrid reinforcement learning model. A quantum circuit (left) is added to the beginning of the MLP Agent in the RL model (right) to incorporate quantum computation into the neural network.",
+    "figure_label": "Figure (2302.07181)",
+    "authors": "Serge Rainjonneau, Igor Tokarev, Sergei Iudin, Saaketh Rayaprolu, Karan Pinto et al.",
+    "journal": "IEEE JSTARS",
+    "journal_tier": "cas-2",
+    "year": 2023,
+    "doi": "10.1109/jstars.2023.3287154",
+    "arxiv_id": "2302.07181",
+    "paper_url": "https://doi.org/10.1109/jstars.2023.3287154",
+    "license": "CC BY 4.0",
+    "topics": [
+      "sat-mission-planning",
+      "intelligent-optimization"
+    ],
+    "figure_type": "network-architecture",
+    "image": "figures/arxiv_2302_07181_f1.webp",
+    "width": 1600,
+    "height": 2140,
+    "quality_score": 68.4,
+    "is_vector_origin": true,
+    "visual_metrics": {
+      "sharpness": 753.7,
+      "colorfulness": 23.9,
+      "white_ratio": 0.88
+    }
+  },
+  {
+    "id": "arxiv_2206_10178_f1",
+    "source_kind": "arxiv-eprint-vector",
+    "title": "Large region targets observation scheduling by multiple satellites using resampling particle swarm optimization",
+    "caption": "Schematic of the imaging for different targets on the Earth.",
+    "figure_label": "Figure (2206.10178)",
+    "authors": "Yi Gu, Chao sheng Han, Yuhan Chen, Shenggang Liu, Xinwei Wang",
+    "journal": "IEEE Transactions on Aerospace and Electronic Systems",
+    "journal_tier": "cas-1-top",
+    "year": 2022,
+    "doi": "10.1109/taes.2022.3205565",
+    "arxiv_id": "2206.10178",
+    "paper_url": "https://doi.org/10.1109/taes.2022.3205565",
+    "license": "CC BY 4.0",
+    "topics": [
+      "grid-heatmap-planning",
+      "sat-mission-planning",
+      "intelligent-optimization"
+    ],
+    "figure_type": "spatiotemporal-grid",
+    "image": "figures/arxiv_2206_10178_f1.webp",
+    "width": 887,
+    "height": 708,
+    "quality_score": 79.4,
+    "is_vector_origin": true,
+    "visual_metrics": {
+      "sharpness": 3760.4,
+      "colorfulness": 89.7,
+      "white_ratio": 0.483
+    }
+  },
+  {
+    "id": "arxiv_2206_10178_f2",
+    "source_kind": "arxiv-eprint-vector",
+    "title": "Large region targets observation scheduling by multiple satellites using resampling particle swarm optimization",
+    "caption": "Schematic of satellite imaging and observation strips.",
+    "figure_label": "Figure (2206.10178)",
+    "authors": "Yi Gu, Chao sheng Han, Yuhan Chen, Shenggang Liu, Xinwei Wang",
+    "journal": "IEEE Transactions on Aerospace and Electronic Systems",
+    "journal_tier": "cas-1-top",
+    "year": 2022,
+    "doi": "10.1109/taes.2022.3205565",
+    "arxiv_id": "2206.10178",
+    "paper_url": "https://doi.org/10.1109/taes.2022.3205565",
+    "license": "CC BY 4.0",
+    "topics": [
+      "grid-heatmap-planning",
+      "sat-mission-planning",
+      "intelligent-optimization"
+    ],
+    "figure_type": "spatiotemporal-grid",
+    "image": "figures/arxiv_2206_10178_f2.webp",
+    "width": 1154,
+    "height": 1061,
+    "quality_score": 80.6,
+    "is_vector_origin": true,
+    "visual_metrics": {
+      "sharpness": 2692.3,
+      "colorfulness": 53.0,
+      "white_ratio": 0.762
+    }
+  },
+  {
+    "id": "arxiv_2405_12308_f1",
+    "source_kind": "arxiv-eprint",
+    "title": "Continual Deep Reinforcement Learning for Decentralized Satellite Routing",
+    "caption": "Average e2e latency over a complete orbital period of 96 minutes. Satellite positions were updated every 15 seconds. As satellites move, the topology changes and each gateway continuously links to its closest satellite, causing the path to change over time and fluctuations in the latency.",
+    "figure_label": "Figure (2405.12308)",
+    "authors": "Federico Lozano-Cuadra, Beatriz Soret, Israel Leyva‐Mayorga, Petar Popovski",
+    "journal": "IEEE Transactions on Communications",
+    "journal_tier": "cas-1",
+    "year": 2025,
+    "doi": "10.1109/tcomm.2025.3562522",
+    "arxiv_id": "2405.12308",
+    "paper_url": "https://doi.org/10.1109/tcomm.2025.3562522",
+    "license": "CC BY 4.0",
+    "topics": [
+      "intelligent-optimization",
+      "constellation-networking"
+    ],
+    "figure_type": "network-architecture",
+    "image": "figures/arxiv_2405_12308_f1.webp",
+    "width": 1600,
+    "height": 1200,
+    "quality_score": 86.9,
+    "is_vector_origin": false,
+    "visual_metrics": {
+      "sharpness": 1484.7,
+      "colorfulness": 65.2,
+      "white_ratio": 0.819
+    }
+  },
+  {
+    "id": "arxiv_2103_13197_f1",
+    "source_kind": "arxiv-eprint-vector",
+    "title": "Topology Design for GNSSs Under Polling Mechanism Considering Both Inter-Satellite Links and Ground-Satellite Links",
+    "caption": "Modeling of communication delay for non-anchor satellites to anchor satellites. The network is composed of 8 nodes with $T=6$. For simplicity, only the delay of data generated by each time slot on satellite $v_1$ is showed and the probe matrix $ P^(1)$ is given as an example. Probe matrices $ P^(1)$, $ P^(2), P^(4), P^(5)$, and $ P^(6)$ and corresponding other matrices are omitted.",
+    "figure_label": "Figure (2103.13197)",
+    "authors": "Zhibo Yan, Kanglian Zhao, Wenfeng Li, Chengbin Kang, Jinjun Zheng et al.",
+    "journal": "IEEE Transactions on Vehicular Technology",
+    "journal_tier": "cas-1",
+    "year": 2021,
+    "doi": "10.1109/tvt.2021.3135563",
+    "arxiv_id": "2103.13197",
+    "paper_url": "https://doi.org/10.1109/tvt.2021.3135563",
+    "license": "CC BY 4.0",
+    "topics": [
+      "constellation-networking"
+    ],
+    "figure_type": "network-architecture",
+    "image": "figures/arxiv_2103_13197_f1.webp",
+    "width": 1600,
+    "height": 499,
+    "quality_score": 71.7,
+    "is_vector_origin": true,
+    "visual_metrics": {
+      "sharpness": 1430.7,
+      "colorfulness": 32.4,
+      "white_ratio": 0.902
+    }
+  },
+  {
+    "id": "arxiv_2103_13197_f2",
+    "source_kind": "arxiv-eprint-vector",
+    "title": "Topology Design for GNSSs Under Polling Mechanism Considering Both Inter-Satellite Links and Ground-Satellite Links",
+    "caption": "An example of a small-scale HMWM with 8 nodes and 4 time slots: $f^td=6$, $f^sm=4$, $L^ =2$, $ =2$, $ = 300$, $ = 0.5$, $Q=50$, satellite nodes with odd indexes should carry short message traffic flows. For simplicity, the weights assigned to edges that are not part of the matching result are omitted.",
+    "figure_label": "Figure (2103.13197)",
+    "authors": "Zhibo Yan, Kanglian Zhao, Wenfeng Li, Chengbin Kang, Jinjun Zheng et al.",
+    "journal": "IEEE Transactions on Vehicular Technology",
+    "journal_tier": "cas-1",
+    "year": 2021,
+    "doi": "10.1109/tvt.2021.3135563",
+    "arxiv_id": "2103.13197",
+    "paper_url": "https://doi.org/10.1109/tvt.2021.3135563",
+    "license": "CC BY 4.0",
+    "topics": [
+      "constellation-networking"
+    ],
+    "figure_type": "benchmark-pareto",
+    "image": "figures/arxiv_2103_13197_f2.webp",
+    "width": 1521,
+    "height": 1696,
+    "quality_score": 71.1,
+    "is_vector_origin": true,
+    "visual_metrics": {
+      "sharpness": 1697.5,
+      "colorfulness": 28.3,
+      "white_ratio": 0.911
+    }
+  },
+  {
+    "id": "arxiv_2010_02068_f1",
+    "source_kind": "arxiv-eprint",
+    "title": "Deep Reinforcement Learning for the Electric Vehicle Routing Problem With Time Windows",
+    "caption": "Sample routes for two instances, each with 10 customers, 3 charging stations and 3 EVs, generated by the VNS/TS heuristic and the stochastic implementation of the RL model, respectively. The brackets beside each customer vertex represent the corresponding time window.",
+    "figure_label": "Figure (2010.02068)",
+    "authors": "Bo Lin, Bissan Ghaddar, Jatin S. Nathwani",
+    "journal": "IEEE Transactions on Intelligent Transportation Systems",
+    "journal_tier": "cas-1-top",
+    "year": 2021,
+    "doi": "10.1109/tits.2021.3105232",
+    "arxiv_id": "2010.02068",
+    "paper_url": "https://doi.org/10.1109/tits.2021.3105232",
+    "license": "CC BY-NC-ND 4.0",
+    "topics": [
+      "heuristic-algorithms",
+      "sat-mission-planning",
+      "operations-research",
+      "intelligent-optimization"
+    ],
+    "figure_type": "schedule-gantt",
+    "image": "figures/arxiv_2010_02068_f1.webp",
+    "width": 1600,
+    "height": 460,
+    "quality_score": 67.9,
+    "is_vector_origin": false,
+    "visual_metrics": {
+      "sharpness": 4316.4,
+      "colorfulness": 13.4,
+      "white_ratio": 0.927
+    }
+  },
+  {
+    "id": "arxiv_2302_00240_f1",
+    "source_kind": "arxiv-eprint-vector",
+    "title": "Toward efficient transportation electrification of heavy-duty trucks: Joint scheduling of truck routing and charging",
+    "caption": "A potential routing and charging scenario for a sample electric truck.",
+    "figure_label": "Figure (2302.00240)",
+    "authors": "Mikhail A. Bragin, Zuzhao Ye, Nanpeng Yu",
+    "journal": "Transportation Research Part C",
+    "journal_tier": "cas-1-top",
+    "year": 2024,
+    "doi": "10.1016/j.trc.2024.104494",
+    "arxiv_id": "2302.00240",
+    "paper_url": "https://doi.org/10.1016/j.trc.2024.104494",
+    "license": "CC BY 4.0",
+    "topics": [
+      "constellation-networking"
+    ],
+    "figure_type": "network-architecture",
+    "image": "figures/arxiv_2302_00240_f1.webp",
+    "width": 1600,
+    "height": 786,
+    "quality_score": 68.9,
+    "is_vector_origin": true,
+    "visual_metrics": {
+      "sharpness": 2806.3,
+      "colorfulness": 14.7,
+      "white_ratio": 0.919
+    }
+  },
+  {
+    "id": "arxiv_2202_12983_f1",
+    "source_kind": "arxiv-eprint-vector",
+    "title": "Solving large-scale dynamic vehicle routing problems with stochastic requests",
+    "caption": "Comparison of Online Scheduling Policies ($ \\0.2,0.4\\$). FigEvaluationRH",
+    "figure_label": "Figure (2202.12983)",
+    "authors": "Jian Zhang, Kelin Luo, Alexandre M. Florio, Tom Van Woensel",
+    "journal": "European Journal of Operational Research",
+    "journal_tier": "cas-1-top",
+    "year": 2022,
+    "doi": "10.1016/j.ejor.2022.07.015",
+    "arxiv_id": "2202.12983",
+    "paper_url": "https://doi.org/10.1016/j.ejor.2022.07.015",
+    "license": "CC BY-NC-ND 4.0",
+    "topics": [
+      "operations-research",
+      "constellation-networking"
+    ],
+    "figure_type": "benchmark-pareto",
+    "image": "figures/arxiv_2202_12983_f1.webp",
+    "width": 1600,
+    "height": 1231,
+    "quality_score": 86.9,
+    "is_vector_origin": true,
+    "visual_metrics": {
+      "sharpness": 1551.6,
+      "colorfulness": 65.8,
+      "white_ratio": 0.809
+    }
+  },
+  {
+    "id": "arxiv_2205_12082_f1",
+    "source_kind": "arxiv-eprint-vector",
+    "title": "AILS-II: An Adaptive Iterated Local Search Heuristic for the Large-Scale Capacitated Vehicle Routing Problem",
+    "caption": "Comparison of the average gaps obtained by the AILS-II, HGS and FILO on the 100 instances proposed by Uchoa2017.",
+    "figure_label": "Figure (2205.12082)",
+    "authors": "Vinícius R. Máximo, Jean‐François Cordeau, Mariá C. V. Nascimento",
+    "journal": "INFORMS Journal on Computing",
+    "journal_tier": "cas-1-top",
+    "year": 2024,
+    "doi": "10.1287/ijoc.2023.0106",
+    "arxiv_id": "2205.12082",
+    "paper_url": "https://doi.org/10.1287/ijoc.2023.0106",
+    "license": "CC BY 4.0",
+    "topics": [
+      "heuristic-algorithms",
+      "operations-research",
+      "constellation-networking"
+    ],
+    "figure_type": "benchmark-pareto",
+    "image": "figures/arxiv_2205_12082_f1.webp",
+    "width": 1600,
+    "height": 868,
+    "quality_score": 94.0,
+    "is_vector_origin": true,
+    "visual_metrics": {
+      "sharpness": 2557.5,
+      "colorfulness": 51.5,
+      "white_ratio": 0.824
+    }
+  },
+  {
+    "id": "arxiv_2409_01518_f1",
+    "source_kind": "arxiv-eprint",
+    "title": "Modular vehicle routing problem: Applications in logistics",
+    "caption": "The Gantt chart for solution in Figure fig:sol.",
+    "figure_label": "Figure (2409.01518)",
+    "authors": "Hang Zhou, Yang Li, Chengyuan Ma, Keke Long, Xiaopeng Shaw Li",
+    "journal": "Transportation Research Part E",
+    "journal_tier": "cas-1-top",
+    "year": 2025,
+    "doi": "10.1016/j.tre.2025.104022",
+    "arxiv_id": "2409.01518",
+    "paper_url": "https://doi.org/10.1016/j.tre.2025.104022",
+    "license": "CC0 1.0",
+    "topics": [
+      "operations-research",
+      "constellation-networking"
+    ],
+    "figure_type": "schedule-gantt",
+    "image": "figures/arxiv_2409_01518_f1.webp",
+    "width": 1600,
+    "height": 678,
+    "quality_score": 69.2,
+    "is_vector_origin": false,
+    "visual_metrics": {
+      "sharpness": 2995.7,
+      "colorfulness": 6.7,
+      "white_ratio": 0.867
+    }
+  },
+  {
+    "id": "arxiv_2204_03802_f1",
+    "source_kind": "arxiv-eprint-vector",
+    "title": "Stochastic Geometry-Based Low Latency Routing in Massive LEO Satellite Networks",
+    "caption": "Schematic diagram of equal interval routing strategy.",
+    "figure_label": "Figure (2204.03802)",
+    "authors": "Ruibo Wang, Mustafa A. Kishk, Mohamed‐Slim Alouini",
+    "journal": "IEEE Transactions on Aerospace and Electronic Systems",
+    "journal_tier": "cas-1-top",
+    "year": 2022,
+    "doi": "10.1109/taes.2022.3199682",
+    "arxiv_id": "2204.03802",
+    "paper_url": "https://doi.org/10.1109/taes.2022.3199682",
+    "license": "CC BY 4.0",
+    "topics": [
+      "constellation-networking"
+    ],
+    "figure_type": "network-architecture",
+    "image": "figures/arxiv_2204_03802_f1.webp",
+    "width": 1600,
+    "height": 1523,
+    "quality_score": 70.9,
+    "is_vector_origin": true,
+    "visual_metrics": {
+      "sharpness": 337.8,
+      "colorfulness": 37.3,
+      "white_ratio": 0.397
+    }
+  },
+  {
+    "id": "arxiv_2204_03802_f2",
+    "source_kind": "arxiv-eprint-vector",
+    "title": "Stochastic Geometry-Based Low Latency Routing in Massive LEO Satellite Networks",
+    "caption": "Influence of constellation altitude on different strategies.",
+    "figure_label": "Figure (2204.03802)",
+    "authors": "Ruibo Wang, Mustafa A. Kishk, Mohamed‐Slim Alouini",
+    "journal": "IEEE Transactions on Aerospace and Electronic Systems",
+    "journal_tier": "cas-1-top",
+    "year": 2022,
+    "doi": "10.1109/taes.2022.3199682",
+    "arxiv_id": "2204.03802",
+    "paper_url": "https://doi.org/10.1109/taes.2022.3199682",
+    "license": "CC BY 4.0",
+    "topics": [
+      "constellation-networking"
+    ],
+    "figure_type": "network-architecture",
+    "image": "figures/arxiv_2204_03802_f2.webp",
+    "width": 1600,
+    "height": 1590,
+    "quality_score": 66.4,
+    "is_vector_origin": true,
+    "visual_metrics": {
+      "sharpness": 1067.2,
+      "colorfulness": 29.7,
+      "white_ratio": 0.922
+    }
+  },
+  {
+    "id": "arxiv_2606_12667_f1",
+    "source_kind": "arxiv-eprint-vector",
+    "title": "Free-Placement Optimization of Ground Station Locations for Low-Earth-Orbit Satellites",
+    "caption": "Data downlink comparison for SCORE and DE. SCORE (orange) converges towards a solution in around 4000 function evaluations; DE (blue) converges more slowly with higher variability.",
+    "figure_label": "Figure (2606.12667)",
+    "authors": "Grace Ra Kim, Duncan Eddy, Vedant Srinivas, Mykel John Kochenderfer",
+    "journal": "Journal of Aerospace Information Systems",
+    "journal_tier": "cas-2",
+    "year": 2026,
+    "doi": "10.2514/1.i011804",
+    "arxiv_id": "2606.12667",
+    "paper_url": "https://doi.org/10.2514/1.i011804",
+    "license": "CC BY 4.0",
+    "topics": [
+      "imaging-downlink"
+    ],
+    "figure_type": "benchmark-pareto",
+    "image": "figures/arxiv_2606_12667_f1.webp",
+    "width": 1600,
+    "height": 888,
+    "quality_score": 84.5,
+    "is_vector_origin": true,
+    "visual_metrics": {
+      "sharpness": 1407.1,
+      "colorfulness": 31.1,
+      "white_ratio": 0.851
+    }
+  },
+  {
+    "id": "arxiv_2606_12667_f2",
+    "source_kind": "arxiv-eprint-vector",
+    "title": "Free-Placement Optimization of Ground Station Locations for Low-Earth-Orbit Satellites",
+    "caption": "Optimization over Capella Space Constellation showing final ground station locations for a network of 10 stations. Solutions include KSAT stations (red), Teleport sites (purple), and SCORE free-placement (blue).",
+    "figure_label": "Figure (2606.12667)",
+    "authors": "Grace Ra Kim, Duncan Eddy, Vedant Srinivas, Mykel John Kochenderfer",
+    "journal": "Journal of Aerospace Information Systems",
+    "journal_tier": "cas-2",
+    "year": 2026,
+    "doi": "10.2514/1.i011804",
+    "arxiv_id": "2606.12667",
+    "paper_url": "https://doi.org/10.2514/1.i011804",
+    "license": "CC BY 4.0",
+    "topics": [
+      "constellation-networking"
+    ],
+    "figure_type": "network-architecture",
+    "image": "figures/arxiv_2606_12667_f2.webp",
+    "width": 1600,
+    "height": 873,
+    "quality_score": 83.4,
+    "is_vector_origin": true,
+    "visual_metrics": {
+      "sharpness": 772.4,
+      "colorfulness": 50.0,
+      "white_ratio": 0.443
+    }
+  },
+  {
+    "id": "sn_038_s42256_026_01307_8_f2",
+    "source_kind": "nature-springer-oa",
+    "title": "Large language models discover complementary heuristics for combinatorial optimization",
+    "caption": "Fig. 2 : LACE outperforms existing LLM-based and classical methods across the CO-Bench suite.",
+    "figure_label": "Fig. 2",
+    "authors": "Huatian Gong, Shuaian Wang, Dong‐Ping Song, Jiuh‐Biing Sheu, Ran Yan",
+    "journal": "Nature Machine Intelligence",
+    "journal_tier": "nature-science",
+    "year": 2026,
+    "doi": "10.1038/s42256-026-01307-8",
+    "paper_url": "https://doi.org/10.1038/s42256-026-01307-8",
+    "license": "CC BY 4.0",
+    "topics": [
+      "operations-research",
+      "heuristic-algorithms",
+      "intelligent-optimization",
+      "resource-scheduling"
+    ],
+    "figure_type": "benchmark-pareto",
+    "image": "figures/sn_038_s42256_026_01307_8_f2.webp",
+    "width": 1600,
+    "height": 1334,
+    "quality_score": 73.5,
+    "visual_metrics": {
+      "sharpness": 2203.1,
+      "colorfulness": 25.2,
+      "white_ratio": 0.801
+    }
+  }
+]

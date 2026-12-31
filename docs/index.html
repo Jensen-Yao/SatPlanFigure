@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SatPlanFigure — 卫星任务规划与运筹优化顶刊科研配图库</title>
+  <meta name="description" content="面向 Nature/Science 子刊及中科院一区 Top 期刊的卫星任务规划、星群组网、成像数传、测控分发、ALNS 与运筹优化高质量科研配图检索库与可复现 Python 模板。">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-block">
+        <div class="brand-title-row">
+          <h1 class="brand-name">SatPlanFigure</h1>
+          <span class="brand-tag">卫星规划 · 星群组网 · 运筹与 ALNS 顶刊图谱库</span>
+        </div>
+        <p class="brand-desc">
+          严选 Nature / Science 系子刊与中科院一区 Top / 一区 / 二区开放获取真图，配套通过 Critic 几何质检的可复现 Python 矢量绘图模板。
+        </p>
+      </div>
+      <div class="topbar-actions">
+        <div class="stat-strip" id="statStrip" aria-live="polite">
+          <span>收录 <strong id="statTotal">--</strong> 幅</span>
+          <span>顶刊真图 <strong id="statReal">--</strong></span>
+          <span>标准模板 <strong id="statTpl">--</strong></span>
+          <span>来源期刊 <strong id="statJournals">--</strong> 种</span>
+        </div>
+        <a class="gh-link" href="https://github.com/Jensen-Yao/SatPlanFigure" target="_blank" rel="noopener">GitHub 仓库与 CLI</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container workspace">
+    <section class="filter-panel" aria-label="图库检索与多维筛选">
+      <div class="search-row">
+        <div class="search-box">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="搜索关键词、算法或期刊（如：heatmap, ALNS, downlink, Gantt, ISL, Pareto, IEEE TAES, EJOR）… 按 / 聚焦"
+            autocomplete="off"
+          >
+        </div>
+        <div class="kind-segmented" role="group" aria-label="数据来源切换">
+          <button type="button" class="seg-btn active" data-kind="all">全部图谱</button>
+          <button type="button" class="seg-btn" data-kind="real">顶刊论文真图</button>
+          <button type="button" class="seg-btn" data-kind="template">可复现 Python 模板</button>
+        </div>
+        <button type="button" class="reset-btn" id="resetBtn" hidden>重置筛选</button>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">期刊分区</span>
+        <div class="chip-list" id="tierChips"></div>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">研究方向</span>
+        <div class="chip-list" id="topicChips"></div>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">图件类型</span>
+        <div class="chip-list" id="typeChips"></div>
+      </div>
+    </section>
+
+    <section class="results-bar">
+      <div class="results-summary" id="resultsSummary">正在加载图库索引…</div>
+      <div class="sort-control">
+        <label for="sortSelect">排序</label>
+        <select id="sortSelect">
+          <option value="tier_quality">期刊层级 + 质量评分</option>
+          <option value="quality_desc">视觉与信息质量分优先</option>
+          <option value="year_desc">发表年份（最新优先）</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="gallery-grid" id="galleryGrid" aria-live="polite"></section>
+
+    <section class="empty-state" id="emptyState" hidden>
+      <h2>当前筛选组合下没有匹配的图件</h2>
+      <p>可以尝试放宽期刊层级或切换研究方向标签，也可以通过本地命令定向扩充该关键词的最新顶刊图集：</p>
+      <pre class="cmd-box"><code id="harvestHintCmd">python -m satplan_figure harvest --query "satellite ALNS time window" --limit 10</code></pre>
+      <button type="button" class="primary-btn" id="emptyResetBtn">清除所有筛选条件</button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>质量与版权声明：</strong>所有收录论文真图均通过期刊白名单、领域双锚点相关性与像素清晰度三重门禁筛选，源自开放获取（CC BY / CC0）出版物或开放许可 arXiv 矢量源，著作权归原论文作者所有（仅供参考版式与视觉结构，严禁直接搬运入稿）。内置 Python 模板采用 MIT 许可。
+      </p>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="modal-backdrop" id="lightboxModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-shell">
+      <div class="modal-stage">
+        <div class="stage-toolbar">
+          <span class="stage-counter" id="modalCounter">1 / 1</span>
+          <div class="stage-controls">
+            <button type="button" class="icon-btn" id="zoomToggleBtn" title="切换原始尺寸放大">放大细节</button>
+            <button type="button" class="icon-btn" id="prevFigBtn" title="上一幅 (←)">上一幅</button>
+            <button type="button" class="icon-btn" id="nextFigBtn" title="下一幅 (→)">下一幅</button>
+          </div>
+        </div>
+        <div class="stage-canvas" id="stageCanvas">
+          <img id="modalImage" src="" alt="">
+        </div>
+      </div>
+
+      <aside class="modal-meta">
+        <div class="meta-header">
+          <div class="meta-badges" id="modalBadges"></div>
+          <button type="button" class="close-btn" id="closeModalBtn" aria-label="关闭预览">关闭 ✕</button>
+        </div>
+
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <p class="modal-authors" id="modalAuthors"></p>
+
+        <div class="meta-kv" id="modalKv"></div>
+
+        <div class="caption-block">
+          <h3>原图注（Caption）</h3>
+          <p id="modalCaption"></p>
+        </div>
+
+        <div class="topic-block">
+          <h3>关联研究方向</h3>
+          <div class="card-topics" id="modalTopics"></div>
+        </div>
+
+        <div class="action-block">
+          <h3>Agent 协同与源文件</h3>
+          <div class="action-buttons" id="modalLinks"></div>
+          <div class="prompt-copy-box">
+            <div class="prompt-copy-header">
+              <span>一键发给 Agent 仿照此版式绘图</span>
+              <button type="button" class="copy-btn" id="copyPromptBtn">复制指令</button>
+            </div>
+            <pre id="agentPromptText"></pre>
+          </div>
+        </div>
+
+        <div class="code-preview-block" id="modalCodeBlock" hidden>
+          <div class="prompt-copy-header">
+            <span>可复现 Python 模板核心源码预览</span>
+            <a id="rawPyLink" href="#" target="_blank" rel="noopener">打开完整 .py</a>
+          </div>
+          <pre id="modalCodePreview"></pre>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="data/catalog.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
