@@ -407,6 +407,18 @@ body {
   border-color: var(--tier-b-bd);
 }
 
+.tier-ccf-a-arch {
+  background: #EEF2FF;
+  color: #3730A3;
+  border-color: #C7D2FE;
+}
+
+.tier-arxiv-or-sat {
+  background: #F0F9FF;
+  color: #075985;
+  border-color: #BAE6FD;
+}
+
 .tier-template-verified {
   background: var(--tier-tpl-bg);
   color: var(--tier-tpl-fg);
@@ -467,7 +479,37 @@ body {
   border-radius: 3px;
 }
 
-/* Empty State */
+/* Empty State & Virtualized Pagination */
+.load-more-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 0 8px;
+}
+
+.load-more-btn {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  padding: 9px 22px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.load-more-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.scroll-sentinel {
+  width: 100%;
+  height: 4px;
+}
+
 .empty-state {
   background: var(--bg-surface);
   border: 1px solid var(--border);

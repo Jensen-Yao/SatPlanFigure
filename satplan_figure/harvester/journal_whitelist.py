@@ -91,11 +91,22 @@ JOURNAL_NAME_MAP: Dict[str, Tuple[str, str, int]] = {
     "ieee transactions on intelligent transportation systems": (
         "IEEE Transactions on Intelligent Transportation Systems", "cas-1-top", 1
     ),
+    "ieee transactions on mobile computing": (
+        "IEEE Transactions on Mobile Computing", "cas-1-top", 1
+    ),
+    "ieee network": ("IEEE Network", "cas-1-top", 1),
+    "ieee wireless communications": ("IEEE Wireless Communications", "cas-1-top", 1),
+    "ieee communications surveys & tutorials": ("IEEE Communications Surveys & Tutorials", "cas-1-top", 1),
+    "information sciences": ("Information Sciences", "cas-1-top", 1),
+    "information fusion": ("Information Fusion", "cas-1-top", 1),
 
     # --- Tier A: CAS 1 (Core Tier-1 Journals) ---
     "computers & operations research": ("Computers & Operations Research", "cas-1", 0),
     "computers and operations research": ("Computers & Operations Research", "cas-1", 0),
     "acta astronautica": ("Acta Astronautica", "cas-1", 0),
+    "astrodynamics": ("Astrodynamics", "cas-1", 0),
+    "euro journal on transportation and logistics": ("EURO Journal on Transportation and Logistics", "cas-1", 0),
+    "or spectrum": ("OR Spectrum", "cas-1", 0),
     "iise transactions": ("IISE Transactions", "cas-1", 0),
     "computers & industrial engineering": ("Computers & Industrial Engineering", "cas-1", 0),
     "computers and industrial engineering": ("Computers & Industrial Engineering", "cas-1", 0),
@@ -128,8 +139,14 @@ JOURNAL_NAME_MAP: Dict[str, Tuple[str, str, int]] = {
     "journal of aerospace information systems": ("Journal of Aerospace Information Systems", "cas-2", 0),
     "annals of operations research": ("Annals of Operations Research", "cas-2", 0),
     "journal of heuristics": ("Journal of Heuristics", "cas-2", 0),
+    "journal of scheduling": ("Journal of Scheduling", "cas-2", 0),
+    "flexible services and manufacturing journal": ("Flexible Services and Manufacturing Journal", "cas-2", 0),
+    "journal of combinatorial optimization": ("Journal of Combinatorial Optimization", "cas-2", 0),
+    "memetic computing": ("Memetic Computing", "cas-2", 0),
+    "complex & intelligent systems": ("Complex & Intelligent Systems", "cas-2", 1),
     "engineering optimization": ("Engineering Optimization", "cas-2", 1),
-    "remote sensing": ("Remote Sensing", "cas-2", 3),  # Extra high topical score required!
+    "aerospace": ("Aerospace", "cas-2", 2),
+    "remote sensing": ("Remote Sensing", "cas-2", 2),
 }
 
 ISSN_MAP: Dict[str, Tuple[str, str, int]] = {

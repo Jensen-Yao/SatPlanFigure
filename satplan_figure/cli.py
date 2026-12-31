@@ -55,6 +55,8 @@ def _cmd_search(args: argparse.Namespace) -> int:
         where_clauses.append("f.source_kind != 'builtin-template'")
     elif args.kind == "template":
         where_clauses.append("f.source_kind = 'builtin-template'")
+    elif args.kind == "structural":
+        where_clauses.append("f.figure_type != 'benchmark-pareto'")
 
     where_sql = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
     sql = f"""
@@ -184,7 +186,7 @@ def main() -> int:
     p_search.add_argument("--topic", choices=list(TOPICS.keys()), help="Filter by one of the 10 research topics")
     p_search.add_argument("--type", choices=list(FIGURE_TYPES.keys()), help="Filter by visual figure function")
     p_search.add_argument("--tier", choices=list(JOURNAL_TIERS.keys()), help="Filter by journal tier")
-    p_search.add_argument("--kind", choices=["all", "real", "template"], default="all")
+    p_search.add_argument("--kind", choices=["all", "structural", "real", "template"], default="all")
     p_search.add_argument("--limit", type=int, default=6)
     p_search.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
     p_search.set_defaults(func=_cmd_search)
@@ -216,7 +218,7 @@ def main() -> int:
     p_har.set_defaults(func=_cmd_harvest)
 
     p_bld = sub.add_parser("build-gallery", help="Compile catalog.json, catalog.js, and SQLite FTS5 index")
-    p_bld.add_argument("--rerender", action="store_true", help="Re-render all 8 built-in templates")
+    p_bld.add_argument("--rerender", action="store_true", help="Re-render all 11 built-in templates")
     p_bld.set_defaults(func=_cmd_build_gallery)
 
     args = parser.parse_args()

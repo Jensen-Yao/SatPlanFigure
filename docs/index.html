@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SatPlanFigure — 卫星任务规划与运筹优化顶刊科研配图库</title>
-  <meta name="description" content="面向 Nature/Science 子刊及中科院一区 Top 期刊的卫星任务规划、星群组网、成像数传、测控分发、ALNS 与运筹优化高质量科研配图检索库与可复现 Python 模板。">
+  <title>SatPlanFigure — 卫星任务规划、星群组网与运筹优化高水平架构图谱库</title>
+  <meta name="description" content="面向 Nature/Science 子刊、中科院一区 Top 期刊与顶会架构精选的卫星任务规划、星群组网、网格热力覆盖、成像数传、测控分发、ALNS 与运筹优化科研框架与机理图谱库，配套 11 套可复现 Python 矢量模板。">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -13,20 +13,20 @@
       <div class="brand-block">
         <div class="brand-title-row">
           <h1 class="brand-name">SatPlanFigure</h1>
-          <span class="brand-tag">卫星规划 · 星群组网 · 运筹与 ALNS 顶刊图谱库</span>
+          <span class="brand-tag">卫星规划 · 星群组网 · 运筹与 ALNS 架构及机理图谱库</span>
         </div>
         <p class="brand-desc">
-          严选 Nature / Science 系子刊与中科院一区 Top / 一区 / 二区开放获取真图，配套通过 Critic 几何质检的可复现 Python 矢量绘图模板。
+          聚焦系统总体框架、算法结构机理、轨道网格热力剖分、星间测控拓扑与耦合资源调度甘特图；经 OpenCV 几何密度门禁剔除普通单轴柱线图，配套 11 套通过 Critic 质检的纯矢量 Python 模板。
         </p>
       </div>
       <div class="topbar-actions">
         <div class="stat-strip" id="statStrip" aria-live="polite">
-          <span>收录 <strong id="statTotal">--</strong> 幅</span>
-          <span>顶刊真图 <strong id="statReal">--</strong></span>
-          <span>标准模板 <strong id="statTpl">--</strong></span>
-          <span>来源期刊 <strong id="statJournals">--</strong> 种</span>
+          <span>总收录 <strong id="statTotal">--</strong> 幅</span>
+          <span>架构与机理图 <strong id="statStruct">--</strong></span>
+          <span>矢量 Python 模板 <strong id="statTpl">--</strong></span>
+          <span>来源刊物 <strong id="statJournals">--</strong> 种</span>
         </div>
-        <a class="gh-link" href="https://github.com/Jensen-Yao/SatPlanFigure" target="_blank" rel="noopener">GitHub 仓库与 CLI</a>
+        <a class="gh-link" href="https://github.com/Jensen-Yao/SatPlanFigure" target="_blank" rel="noopener">GitHub 仓库与 CLI 文档</a>
       </div>
     </div>
   </header>
@@ -38,20 +38,21 @@
           <input
             type="search"
             id="searchInput"
-            placeholder="搜索关键词、算法或期刊（如：heatmap, ALNS, downlink, Gantt, ISL, Pareto, IEEE TAES, EJOR）… 按 / 聚焦"
+            placeholder="搜索框架、机理、算法或期刊（如：architecture, DGGS heatmap, ALNS destroy repair, Branch-and-Price, ISL, Gantt, EJOR, IEEE TAES）… 按 / 聚焦"
             autocomplete="off"
           >
         </div>
-        <div class="kind-segmented" role="group" aria-label="数据来源切换">
+        <div class="kind-segmented" role="group" aria-label="数据视图切换">
           <button type="button" class="seg-btn active" data-kind="all">全部图谱</button>
-          <button type="button" class="seg-btn" data-kind="real">顶刊论文真图</button>
-          <button type="button" class="seg-btn" data-kind="template">可复现 Python 模板</button>
+          <button type="button" class="seg-btn" data-kind="structural">仅架构与机理结构图</button>
+          <button type="button" class="seg-btn" data-kind="real">论文真图</button>
+          <button type="button" class="seg-btn" data-kind="template">Python 矢量模板</button>
         </div>
         <button type="button" class="reset-btn" id="resetBtn" hidden>重置筛选</button>
       </div>
 
       <div class="filter-group">
-        <span class="filter-label">期刊分区</span>
+        <span class="filter-label">来源层级</span>
         <div class="chip-list" id="tierChips"></div>
       </div>
 
@@ -67,12 +68,13 @@
     </section>
 
     <section class="results-bar">
-      <div class="results-summary" id="resultsSummary">正在加载图库索引…</div>
+      <div class="results-summary" id="resultsSummary">正在加载图谱索引…</div>
       <div class="sort-control">
-        <label for="sortSelect">排序</label>
+        <label for="sortSelect">排序方式</label>
         <select id="sortSelect">
-          <option value="tier_quality">期刊层级 + 质量评分</option>
-          <option value="quality_desc">视觉与信息质量分优先</option>
+          <option value="struct_tier_quality">架构与机理优先 + 期刊层级</option>
+          <option value="tier_quality">期刊层级 + 结构丰富度评分</option>
+          <option value="quality_desc">结构与视觉质量评分优先</option>
           <option value="year_desc">发表年份（最新优先）</option>
         </select>
       </div>
@@ -80,10 +82,15 @@
 
     <section class="gallery-grid" id="galleryGrid" aria-live="polite"></section>
 
+    <div class="load-more-bar" id="loadMoreBar" hidden>
+      <button type="button" class="load-more-btn" id="loadMoreBtn">加载更多图谱</button>
+      <div class="scroll-sentinel" id="scrollSentinel" aria-hidden="true"></div>
+    </div>
+
     <section class="empty-state" id="emptyState" hidden>
       <h2>当前筛选组合下没有匹配的图件</h2>
-      <p>可以尝试放宽期刊层级或切换研究方向标签，也可以通过本地命令定向扩充该关键词的最新顶刊图集：</p>
-      <pre class="cmd-box"><code id="harvestHintCmd">python -m satplan_figure harvest --query "satellite ALNS time window" --limit 10</code></pre>
+      <p>可放宽来源层级或切换图件类型标签，也可使用本地命令按关键词检索或渲染内置矢量模板：</p>
+      <pre class="cmd-box"><code id="harvestHintCmd">satplan-figure search --query "ALNS framework" --limit 10</code></pre>
       <button type="button" class="primary-btn" id="emptyResetBtn">清除所有筛选条件</button>
     </section>
   </main>
@@ -91,7 +98,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>
-        <strong>质量与版权声明：</strong>所有收录论文真图均通过期刊白名单、领域双锚点相关性与像素清晰度三重门禁筛选，源自开放获取（CC BY / CC0）出版物或开放许可 arXiv 矢量源，著作权归原论文作者所有（仅供参考版式与视觉结构，严禁直接搬运入稿）。内置 Python 模板采用 MIT 许可。
+        <strong>质量门禁与版权说明：</strong>全部收录图件均通过期刊/顶会白名单、卫星规划与运筹双锚点语义校验、OpenCV 模块框与色彩信息密度门禁及 64-bit dHash 感知哈希去重筛选。论文图件源自开放获取（CC BY / arXiv OA）出版物或学术架构索引，著作权归原作者所有（仅作版式结构与视觉编码参考，请勿直接搬运入稿）。11 套内置 Python 矢量模板采用 MIT 许可。
       </p>
     </div>
   </footer>
@@ -139,7 +146,7 @@
           <div class="action-buttons" id="modalLinks"></div>
           <div class="prompt-copy-box">
             <div class="prompt-copy-header">
-              <span>一键发给 Agent 仿照此版式绘图</span>
+              <span>一键发给 Agent 仿照此架构/版式绘图</span>
               <button type="button" class="copy-btn" id="copyPromptBtn">复制指令</button>
             </div>
             <pre id="agentPromptText"></pre>

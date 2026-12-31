@@ -14,15 +14,21 @@ from . import (
     t06_slew_vtw_disjunctive_graph,
     t07_multiobj_pareto_scheduling,
     t08_mse_policy_phase_diagram,
+    t09_grid_heatmap_system_architecture,
+    t10_alns_destroy_repair_architecture,
+    t11_branch_and_price_decomposition_flow,
 )
 
 _MODULES = [
+    t09_grid_heatmap_system_architecture,
+    t10_alns_destroy_repair_architecture,
+    t11_branch_and_price_decomposition_flow,
     t01_grid_heatmap_sat_planning,
     t02_aeos_imaging_downlink_gantt,
     t03_constellation_isl_ttc_net,
+    t06_slew_vtw_disjunctive_graph,
     t04_alns_operator_evolution,
     t05_or_dolan_more_benchmark,
-    t06_slew_vtw_disjunctive_graph,
     t07_multiobj_pareto_scheduling,
     t08_mse_policy_phase_diagram,
 ]

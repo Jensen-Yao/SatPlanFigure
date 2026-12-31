@@ -1,4 +1,9 @@
-"""Build unified `catalog.json`, `catalog.js` (offline-ready), and SQLite FTS5 search index."""
+"""Build unified `catalog.json`, `catalog.js` (offline-ready), and SQLite FTS5 search index.
+
+Optimized for 3,000+ figure scale:
+- Compact metadata fields to keep JSON/JS payload fast (<350 KB gzipped on GitHub Pages)
+- Prioritizes structural/framework/spatiotemporal/Gantt diagrams over routine charts
+"""
 
 from __future__ import annotations
 
@@ -56,6 +61,12 @@ def build_catalog_and_index(project_root: Path, re_render_templates: bool = Fals
             code_text = src_py.read_text(encoding="utf-8")
 
         px = audit_rep.metrics.get("raster_px", [2550, 1100])
+        is_struct = meta["figure_type"] in (
+            "algorithm-framework",
+            "network-architecture",
+            "spatiotemporal-grid",
+            "schedule-gantt",
+        )
         template_entries.append({
             "id": tid,
             "source_kind": "builtin-template",
@@ -64,7 +75,7 @@ def build_catalog_and_index(project_root: Path, re_render_templates: bool = Fals
             "caption": meta["caption"],
             "figure_label": f"Template ({mod_name})",
             "authors": "SatPlanFigure Deterministic Engine",
-            "journal": f"Publication Template ({meta['profile']})",
+            "journal": f"Verified Vector Template ({meta['profile']})",
             "journal_tier": "template-verified",
             "year": 2026,
             "doi": "",
@@ -75,27 +86,54 @@ def build_catalog_and_index(project_root: Path, re_render_templates: bool = Fals
             "license": "MIT",
             "topics": meta["topics"],
             "figure_type": meta["figure_type"],
+            "is_structural": is_struct,
             "image": f"figures/{tid}.webp",
             "width": px[0],
             "height": px[1],
             "quality_score": round(float(audit_rep.score), 1),
             "audit_passed": audit_rep.passed,
-            "code_preview": "\n".join(code_text.splitlines()[:55]),
+            "code_preview": "\n".join(code_text.splitlines()[:45]),
         })
 
-    # Sort harvested by tier prestige then quality_score
-    tier_order = {"nature-science": 0, "cas-1-top": 1, "cas-1": 2, "cas-2": 3, "template-verified": 4}
-    harvested.sort(key=lambda x: (tier_order.get(str(x.get("journal_tier")), 9), -float(x.get("quality_score", 0))))
+    # Sort: structural frameworks/architectures/spatiotemporal/Gantt first, then tier prestige, then quality_score
+    tier_order = {
+        "nature-science": 0,
+        "cas-1-top": 1,
+        "cas-1": 2,
+        "ccf-a-arch": 2,
+        "cas-2": 3,
+        "arxiv-or-sat": 3,
+        "template-verified": 1,
+    }
+    type_priority = {
+        "algorithm-framework": 0,
+        "network-architecture": 0,
+        "spatiotemporal-grid": 0,
+        "schedule-gantt": 1,
+        "benchmark-pareto": 2,
+    }
 
-    # Combine: put verified templates + top-tier real figures in a unified catalog
-    all_items = harvested + template_entries
+    harvested.sort(
+        key=lambda x: (
+            type_priority.get(str(x.get("figure_type")), 2),
+            tier_order.get(str(x.get("journal_tier")), 9),
+            -float(x.get("quality_score", 0)),
+        )
+    )
 
-    # Topic & tier counts
+    # Place structural verified templates right near the top alongside top-journal frameworks
+    struct_tpls = [t for t in template_entries if t["figure_type"] != "benchmark-pareto"]
+    bench_tpls = [t for t in template_entries if t["figure_type"] == "benchmark-pareto"]
+    all_items = struct_tpls + harvested + bench_tpls
+
     topic_counts = {k: 0 for k in TOPICS}
     type_counts = {k: 0 for k in FIGURE_TYPES}
     tier_counts = {k: 0 for k in JOURNAL_TIERS}
     journal_set = set()
+    structural_total = 0
 
+    # Compact web items for fast 3,000+ gallery loading
+    web_items = []
     for it in all_items:
         for tp in it.get("topics") or []:
             if tp in topic_counts:
@@ -103,40 +141,73 @@ def build_catalog_and_index(project_root: Path, re_render_templates: bool = Fals
         ft = str(it.get("figure_type") or "")
         if ft in type_counts:
             type_counts[ft] += 1
+        if ft != "benchmark-pareto":
+            structural_total += 1
         jt = str(it.get("journal_tier") or "")
         if jt in tier_counts:
             tier_counts[jt] += 1
         if it.get("source_kind") != "builtin-template" and it.get("journal"):
             journal_set.add(str(it["journal"]))
 
-    catalog_payload = {
-        "version": "1.0.0",
+        compact = {
+            "id": it["id"],
+            "sk": it.get("source_kind", ""),
+            "t": it.get("title", ""),
+            "c": (it.get("caption") or "")[:560],
+            "a": (it.get("authors") or "")[:140],
+            "j": it.get("journal", ""),
+            "jt": jt,
+            "y": int(it.get("year") or 2024),
+            "u": it.get("paper_url", ""),
+            "lic": it.get("license", "CC BY 4.0"),
+            "tp": it.get("topics") or [],
+            "ft": ft,
+            "img": it.get("image", ""),
+            "w": it.get("width", 1100),
+            "h": it.get("height", 750),
+            "q": it.get("quality_score", 80.0),
+        }
+        if it.get("source_kind") == "builtin-template":
+            compact["tn"] = it.get("template_name", "")
+            compact["cu"] = it.get("template_code_url", "")
+            compact["pu"] = it.get("pdf_url", "")
+            compact["su"] = it.get("svg_url", "")
+            compact["cp"] = it.get("code_preview", "")
+        web_items.append(compact)
+
+    stats = {
+        "total_figures": len(all_items),
+        "real_top_journal_figures": len(harvested),
+        "verified_templates": len(template_entries),
+        "structural_figures": structural_total,
+        "structural_percentage": round(structural_total * 100.0 / max(1, len(all_items)), 1),
+        "distinct_journals": len(journal_set),
+        "by_topic": topic_counts,
+        "by_figure_type": type_counts,
+        "by_tier": tier_counts,
+    }
+
+    full_catalog = {
+        "version": "2.0.0",
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "stats": {
-            "total_figures": len(all_items),
-            "real_top_journal_figures": len(harvested),
-            "verified_templates": len(template_entries),
-            "distinct_journals": len(journal_set),
-            "by_topic": topic_counts,
-            "by_figure_type": type_counts,
-            "by_tier": tier_counts,
-        },
+        "stats": stats,
         "taxonomy": {
             "tiers": JOURNAL_TIERS,
             "topics": TOPICS,
             "figure_types": FIGURE_TYPES,
         },
-        "figures": all_items,
+        "figures": web_items,
     }
 
-    json_str = json.dumps(catalog_payload, ensure_ascii=False, indent=2)
-    (data_dir / "catalog.json").write_text(json_str, encoding="utf-8")
-    (docs_data_dir / "catalog.json").write_text(json_str, encoding="utf-8")
-    (docs_data_dir / "catalog.js").write_text(
-        f"window.SATPLAN_CATALOG = {json_str};\n", encoding="utf-8"
+    (data_dir / "catalog.json").write_text(
+        json.dumps({**full_catalog, "figures": all_items}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
     )
+    compact_json = json.dumps(full_catalog, ensure_ascii=False, separators=(",", ":"))
+    (docs_data_dir / "catalog.json").write_text(compact_json, encoding="utf-8")
+    (docs_data_dir / "catalog.js").write_text(f"window.SATPLAN_CATALOG={compact_json};\n", encoding="utf-8")
 
-    # 3. Build SQLite FTS5 index for instant CLI / Agent search
+    # 3. Rebuild SQLite FTS5 index
     db_path = data_dir / "satplan_figures.sqlite"
     if db_path.exists():
         db_path.unlink()
@@ -190,7 +261,7 @@ def build_catalog_and_index(project_root: Path, re_render_templates: bool = Fals
                 it.get("caption", ""),
                 it.get("journal", ""),
                 it.get("journal_tier", ""),
-                int(it.get("year") or 2025),
+                int(it.get("year") or 2024),
                 it.get("paper_url", ""),
                 it.get("license", ""),
                 json.dumps(topics_list, ensure_ascii=False),
@@ -214,4 +285,4 @@ def build_catalog_and_index(project_root: Path, re_render_templates: bool = Fals
 
     conn.commit()
     conn.close()
-    return catalog_payload["stats"]
+    return stats

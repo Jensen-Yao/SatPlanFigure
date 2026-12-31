@@ -33,6 +33,20 @@ JOURNAL_TIERS: Dict[str, Dict[str, str]] = {
         "rank": "B",
         "description": "卫星任务规划、空间信息与运筹优化领域口碑中科院二区期刊（高相关度严选）",
     },
+    "ccf-a-arch": {
+        "id": "ccf-a-arch",
+        "label": "CCF-A / 顶会架构精选",
+        "badge": "顶会 Figure 1 架构",
+        "rank": "A",
+        "description": "NeurIPS / ICLR / ICML / AAAI / KDD 组合优化、路径调度与时空规划论文 Figure 1 主框架图",
+    },
+    "arxiv-or-sat": {
+        "id": "arxiv-or-sat",
+        "label": "arXiv 运筹与航天前沿架构",
+        "badge": "arXiv 运筹/航天架构",
+        "rank": "A-",
+        "description": "arXiv (math.OC / cs.NI / cs.RO / eess.SY) 卫星任务规划、星群路由与精确/启发式运筹论文 LaTeX 矢量编译架构与机理图",
+    },
     "template-verified": {
         "id": "template-verified",
         "label": "内置可复现标准模板",
@@ -48,10 +62,10 @@ TOPICS: Dict[str, Dict[str, object]] = {
         "label": "网格热力驱动卫星规划",
         "en": "Grid & Spatial Heatmap-Driven Satellite Planning",
         "keywords": [
-            "grid", "discrete global grid", "dggs", "spatial heatmap", "demand density",
+            "discrete global grid", "dggs", "spatial heatmap", "demand density",
             "area target", "region target", "large region", "polygon decomposition", "strip planning",
-            "observation strips", "swath", "coverage optimization",
-            "mosaic", "hotspot", "heat map", "grid-based", "tessellation", "regional observation",
+            "observation strip", "swath", "coverage optimization", "satellite coverage", "constellation coverage",
+            "mosaic", "hotspot", "heat map", "grid-based", "spatial grid", "tessellation", "regional observation",
         ],
     },
     "sat-mission-planning": {
@@ -60,8 +74,9 @@ TOPICS: Dict[str, Dict[str, object]] = {
         "en": "Satellite Mission Planning & AEOS Scheduling",
         "keywords": [
             "agile earth observation", "aeos", "earth observation satellite", "mission planning",
-            "observation scheduling", "satellite scheduling", "attitude slew", "time window",
-            "visible time window", "vtw", "tasking", "multi-satellite", "autonomous planning",
+            "observation scheduling", "satellite scheduling", "satellite task", "attitude slew", "attitude maneuver",
+            "visible time window", "vtw", "tasking", "multi-satellite", "spacecraft trajectory", "orbit design",
+            "cubesat", "autonomous spacecraft",
         ],
     },
     "constellation-networking": {
@@ -69,9 +84,9 @@ TOPICS: Dict[str, Dict[str, object]] = {
         "label": "星群组网",
         "en": "Constellation Networking & Inter-Satellite Links",
         "keywords": [
-            "constellation", "mega-constellation", "inter-satellite link", "isl", "leo network",
-            "satellite network", "walker", "orbital plane", "space-air-ground", "sagin",
-            "topology control", "routing", "handover",
+            "constellation", "mega-constellation", "inter-satellite", "isl", "leo network", "leo satellite",
+            "satellite network", "walker", "orbital plane", "space-air-ground", "sagin", "gnss",
+            "topology", "satellite routing", "handover", "beam hopping", "satellite communication",
         ],
     },
     "imaging-downlink": {
@@ -79,9 +94,9 @@ TOPICS: Dict[str, Dict[str, object]] = {
         "label": "卫星成像数传",
         "en": "Integrated Satellite Imaging & Data Downlink",
         "keywords": [
-            "data downlink", "downlink scheduling", "imaging and downlink", "solid-state recorder",
-            "onboard memory", "onboard storage", "data transmission", "ground station contact",
-            "integrated scheduling", "energy constraint", "battery",
+            "downlink", "downlink scheduling", "imaging and downlink", "solid-state recorder",
+            "onboard memory", "onboard storage", "satellite data transmission", "ground station contact",
+            "integrated scheduling", "feeder link", "optical satellite", "sar satellite",
         ],
     },
     "ttc-rs-distribution": {
@@ -89,8 +104,8 @@ TOPICS: Dict[str, Dict[str, object]] = {
         "label": "卫星测控遥感分发",
         "en": "TT&C Scheduling & Remote Sensing Data Distribution",
         "keywords": [
-            "tt&c", "telemetry", "tracking and command", "ground station network", "antenna scheduling",
-            "remote sensing data", "data distribution", "data delivery", "edge computing",
+            "tt&c", "telemetry", "tracking and command", "ground station", "antenna scheduling",
+            "remote sensing", "data distribution", "data delivery", "satellite edge", "task offloading",
             "onboard processing", "relay satellite", "tdrss", "ground segment",
         ],
     },
@@ -99,10 +114,11 @@ TOPICS: Dict[str, Dict[str, object]] = {
         "label": "运筹学",
         "en": "Operations Research & Mathematical Programming",
         "keywords": [
-            "milp", "mixed-integer", "integer linear programming", "branch-and-price", "branch and price",
-            "column generation", "benders decomposition", "lagrangian relaxation", "cutting plane",
-            "mathematical programming", "exact algorithm", "set partitioning", "set covering",
-            "dynamic programming", "vehicle routing", "vrp", "team orienteering",
+            "milp", "mixed-integer", "integer programming", "linear programming", "branch-and-price",
+            "branch and price", "branch-and-bound", "branch-and-cut", "column generation", "benders",
+            "lagrangian", "cutting plane", "mathematical programming", "exact algorithm", "set partitioning",
+            "set covering", "dynamic programming", "vehicle routing", "vrp", "vrptw", "tsp", "orienteering",
+            "pickup and delivery", "network flow", "knapsack", "bin packing", "combinatorial optimization",
         ],
     },
     "resource-scheduling": {
@@ -110,9 +126,10 @@ TOPICS: Dict[str, Dict[str, object]] = {
         "label": "资源调度",
         "en": "Resource Allocation & Coupled Task Scheduling",
         "keywords": [
-            "resource scheduling", "resource allocation", "job shop", "flexible job-shop",
-            "disjunctive graph", "time-window", "makespan", "tardiness", "capacity constraint",
-            "multi-resource", "parallel machine", "timetabling", "dispatching",
+            "resource scheduling", "resource allocation", "task scheduling", "task allocation",
+            "job shop", "job-shop", "flexible job-shop", "fjsp", "flow shop", "flow-shop",
+            "disjunctive graph", "time window", "time-window", "makespan", "tardiness",
+            "parallel machine", "timetabling", "rostering", "crew scheduling", "dispatch", "project scheduling",
         ],
     },
     "alns-algorithms": {
@@ -120,9 +137,9 @@ TOPICS: Dict[str, Dict[str, object]] = {
         "label": "ALNS 算法",
         "en": "Adaptive Large Neighborhood Search (ALNS)",
         "keywords": [
-            "alns", "adaptive large neighborhood search", "large neighborhood search",
+            "alns", "adaptive large neighborhood", "large neighborhood search", "lns",
             "destroy and repair", "destroy operator", "repair operator", "shaw removal",
-            "regret insertion", "adaptive weight", "roulette wheel",
+            "regret insertion", "neighborhood search", "ruin and recreate",
         ],
     },
     "heuristic-algorithms": {
@@ -130,9 +147,9 @@ TOPICS: Dict[str, Dict[str, object]] = {
         "label": "启发式算法",
         "en": "Constructive & Local-Search Heuristics",
         "keywords": [
-            "heuristic", "metaheuristic", "tabu search", "variable neighborhood search", "vns",
+            "heuristic", "metaheuristic", "matheuristic", "tabu search", "variable neighborhood", "vns",
             "simulated annealing", "iterated local search", "greedy", "constructive heuristic",
-            "neighborhood structure", "local search",
+            "local search", "2-opt", "lin-kernighan",
         ],
     },
     "intelligent-optimization": {
@@ -140,10 +157,10 @@ TOPICS: Dict[str, Dict[str, object]] = {
         "label": "智能优化算法",
         "en": "Evolutionary, Swarm & DRL-OR Intelligent Optimization",
         "keywords": [
-            "evolutionary algorithm", "genetic algorithm", "memetic", "nsga-ii", "nsga-iii",
-            "moea/d", "pareto", "multi-objective optimization", "ant colony", "particle swarm",
-            "hyper-heuristic", "reinforcement learning", "pointer network", "attention model",
-            "drl", "neural combinatorial",
+            "evolutionary", "genetic algorithm", "memetic", "nsga", "moea", "pareto",
+            "multi-objective", "many-objective", "ant colony", "particle swarm", "bee colony",
+            "hyper-heuristic", "reinforcement learning", "pointer network", "attention",
+            "drl", "neural combinatorial", "graph neural network",
         ],
     },
 }

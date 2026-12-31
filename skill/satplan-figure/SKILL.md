@@ -1,9 +1,9 @@
 ---
 name: satplan-figure
-description: "Top-journal scientific figure system (Nature/Science subjournals, CAS 1-Top/1/2: IEEE TAES, TGRS, EJOR, COR, Operations Research, AST, Satellite Navigation) for satellite mission planning, grid/heatmap-driven observation planning, mega-constellation ISL networking, satellite imaging & data downlink, TT&C & remote-sensing distribution, operations research (MILP/Branch-and-Price/Benders), resource scheduling, heuristics, ALNS, and intelligent optimization. Provides Visual RAG search over curated top-journal figures, 8 deterministic Python vector templates, and a hard PDF/raster QA critic gate."
+description: "Large-scale (3,000+ figures) top-journal & top-conference scientific figure system (Nature/Science subjournals, CAS 1-Top/1/2: IEEE TAES, TGRS, EJOR, COR, Operations Research, Management Science, AST, Satellite Navigation, plus CCF-A Figure-1 architectures) for satellite mission planning, grid/heatmap-driven observation planning, mega-constellation ISL networking, satellite imaging & data downlink, TT&C & remote-sensing distribution, operations research (MILP/Branch-and-Price/Column Generation/Benders), resource scheduling, heuristics, ALNS, and intelligent optimization. Enforces an OpenCV Structural Gate (rejecting plain bar/line plots), provides 11 deterministic pure-vector Python templates, and runs a hard PDF/raster QA critic gate."
 ---
 
-# SatPlanFigure Skill
+# SatPlanFigure Skill (v2 — 3,000+ Structural & Top-Journal Corpus)
 
 Use this skill whenever the user asks to design, plot, redraw, benchmark, or audit scientific figures in **satellite mission planning, spatial grid/heatmap-driven tasking, constellation networking, satellite imaging & downlink, TT&C & remote-sensing data distribution, operations research, resource scheduling, heuristic/ALNS algorithms, or evolutionary/DRL-OR optimization**.
 
@@ -28,71 +28,54 @@ Before writing any plotting or diagram code, pick **one** target profile so font
 
 ---
 
-### Step 2: Visual RAG — Search Real Top-Journal Reference Figures First
-Never draft complex scientific layouts blindly from memory. Query the local `SatPlanFigure` SQLite FTS5 index first to inspect 2–3 real top-journal figures or verified templates:
+### Step 2: Visual RAG — Search 3,000+ Structural & Top-Journal Reference Figures First
+Never draft complex scientific architectures or multi-panel layouts blindly from memory. Query the local `SatPlanFigure` SQLite FTS5 index (`--kind structural` prioritizes system frameworks, algorithm architectures, spatiotemporal orbit/grid schematics, ISL topologies, and Gantt schedules):
 
 ```powershell
-# Search by keyword, research topic, figure function, or journal tier
-python -m satplan_figure search "grid heatmap swath" --limit 4
-python -m satplan_figure search "ALNS operator" --topic alns-algorithms --limit 4
-python -m satplan_figure search --topic imaging-downlink --type schedule-gantt --limit 4
-python -m satplan_figure templates
+# Search frameworks, architectures, spatiotemporal grids, topologies, and Gantts
+satplan-figure search "grid heatmap architecture" --kind structural --limit 5
+satplan-figure search "ALNS destroy repair" --topic alns-algorithms --kind structural --limit 5
+satplan-figure search "branch and price column generation" --topic operations-research --limit 5
+satplan-figure search --topic imaging-downlink --type schedule-gantt --limit 5
+satplan-figure templates
 ```
 
-*(Run from `E:\GoFigure\SatPlanFigure` or set `PYTHONPATH=E:\GoFigure\SatPlanFigure`.)*
-
-Read the returned `local_image_path` files with your multimodal image reader (`read_file`) to study:
-- Panel decomposition and visual hierarchy (e.g., spatial grid map paired with marginal efficiency curve);
-- Visual encoding of time windows (hollow dashed candidate VTW vs. solid scheduled execution bar + attitude slew hatch);
-- Color restraint and direct annotations.
-- **Strict boundary**: Borrow layout grammar only. Never copy numbers, text, or crops from reference papers, and never fabricate experimental data.
+Read 2–3 returned `local_image_path` files with `read_file` to study:
+- Layered module grouping, closed-loop feedback routing, and orthogonal connectors in Figure-1 system/algorithm architectures;
+- Spatiotemporal encoding of orbit ground tracks, discrete grid demand heatmaps, roll-slewed observation strips, and candidate vs. scheduled VTWs;
+- Color restraint and typography hierarchy.
+- **Strict boundary**: Borrow layout grammar and visual encoding only. Never copy numbers, text, or crops from reference papers, and never fabricate experimental data.
 
 ---
 
-### Step 3: Route by Figure Species (Quantitative Data vs. Conceptual Architecture)
+### Step 3: Route by Figure Species (11 Built-In Pure-Vector Templates + Editable Architecture Tools)
 
-#### Route A — Quantitative, Spatiotemporal, Gantt & OR Benchmark Figures (Code-First Deterministic)
-Never use generative bitmap AI models for quantitative charts, Gantt schedules, Pareto fronts, or spatial coverage maps. Adapt one of the 8 built-in deterministic templates in `E:\GoFigure\SatPlanFigure\satplan_figure\templates\`:
+#### Route A — Pure-Vector System & Algorithm Architecture Templates (`t09`–`t11`) + Visio / Draw.io
+For Figure-1 overall system frameworks, ALNS destroy–repair closed loops, and Branch-and-Price / Column Generation / Benders decomposition diagrams, either adapt our 3 pure-vector architecture templates (`pdf.fonttype = 42`, `svg.fonttype = "none"`) or deliver editable `.vsdx` (`visiomaster`) / `.drawio` (`drawio-skill`):
 
-1. `t01_grid_heatmap_sat_planning`: Discrete regional grid demand heatmap + multi-pass ground tracks + roll-tilted observation strips + marginal heat capture & priority tier bars.
-2. `t02_aeos_imaging_downlink_gantt`: Multi-satellite candidate VTWs, agile imaging bars (with roll angle), slew transitions, TT&C/downlink contacts + coupled SSR memory sawtooth & battery SoC curves.
-3. `t03_constellation_isl_ttc_net`: Walker-Delta intra-/inter-plane laser ISL mesh + optimal/backup space-ground delivery flows + latency CDF & ground-station load balancing.
-4. `t04_alns_operator_evolution`: ALNS Destroy/Repair adaptive weight trajectories + SA incumbent jump trace + pairwise Destroy × Repair gain attribution matrix.
-5. `t05_or_dolan_more_benchmark`: Dolan–Moré performance profile $\rho_s(\tau)$ + optimality gap-to-BKS boxplot with jittered instances + log-scale runtime scalability.
-6. `t06_slew_vtw_disjunctive_graph`: Time-dependent attitude slew rate cone feasibility + disjunctive scheduling graph $G=(V, C \cup D)$.
-7. `t07_multiobj_pareto_scheduling`: 3-objective Pareto front projection + Hypervolume (HV) confidence bands + knee-point parallel coordinates.
-8. `t08_mse_policy_phase_diagram`: Management Science 2D analytical optimal dispatching policy region phase diagram + expected net utility slice.
+- `t09_grid_heatmap_system_architecture`: 4-layer space-ground mission planning architecture (Spatial Demand & DGGS Heatmap -> Orbit/Swath Kinematics & Slew DAG -> Coupled MILP/ALNS Solver -> TT&C Uplink & Rolling-Horizon Feedback).
+- `t10_alns_destroy_repair_architecture`: ALNS dual-pool Destroy ($\Omega^-$) & Repair ($\Omega^+$) operator mechanism, $O(1)$ kinematic/SSR feasibility check, SA acceptance, and segment credit assignment feedback loop.
+- `t11_branch_and_price_decomposition_flow`: Exact Branch-and-Price master–subproblem decomposition (Restricted Master Problem LP -> dual multipliers $(\pi, \eta, \mu)$ -> parallel satellite ESPPRC label-setting pricing on DAG -> cutting planes & B&B tree).
 
- Always set `pdf.fonttype = 42`, `ps.fonttype = 42`, and `svg.fonttype = "none"` (handled automatically by `satplan_figure.templates.style_kit.apply_publication_style`).
+#### Route B — Multi-Panel Spatiotemporal, Gantt, Constellation & OR Benchmark Templates (`t01`–`t08`)
+Never plot ordinary single-axis bar charts when a multi-dimensional publication layout communicates richer scientific evidence. Adapt one of `t01`–`t08` in `E:\GoFigure\SatPlanFigure\satplan_figure\templates\`:
 
-#### Route B — Conceptual System & Algorithm Framework Diagrams (Editable Vector First)
-For pure block-arrow system architectures, Benders / Branch-and-Price master–subproblem loops, or ALNS destroy–repair workflow schematics:
-1. Search 2–3 `algorithm-framework` or `network-architecture` references from `satplan_figure search`;
-2. Deliver **editable vector sources** using local `visiomaster` (`.vsdx` + `.svg` + `.png`) or `drawio-skill` (`.drawio` + `.svg` + `.pdf`), or clean standalone LaTeX `TikZ`. Avoid shipping uneditable flat raster bitmaps as final architecture figures unless explicitly requested as a rough brainstorm sketch.
+- `t01_grid_heatmap_sat_planning`: Regional DGGS demand heatmap + multi-pass ground tracks + roll-tilted observation strips + marginal heat capture & priority coverage.
+- `t02_aeos_imaging_downlink_gantt`: Candidate VTWs, agile imaging bars, slew transitions, TT&C/Ka downlink contacts + coupled onboard SSR sawtooth & battery SoC curves.
+- `t03_constellation_isl_ttc_net`: Walker-Delta intra-/inter-plane laser ISL mesh + primary/backup space-ground flows + latency CDF & TT&C antenna load.
+- `t04_alns_operator_evolution`: ALNS adaptive operator weight trajectories + SA incumbent jump trace + Destroy × Repair contribution matrix.
+- `t05_or_dolan_more_benchmark`: Dolan–Moré performance profile $\rho_s(\tau)$ + gap-to-BKS distribution + log-scale runtime scalability.
+- `t06_slew_vtw_disjunctive_graph`: Time-dependent attitude slew cone feasibility + disjunctive scheduling graph $G=(V, C \cup D)$.
+- `t07_multiobj_pareto_scheduling`: 3-objective Pareto front projection + Hypervolume (HV) confidence bands + knee-point parallel coordinates.
+- `t08_mse_policy_phase_diagram`: Analytical 2D optimal remote-sensing dispatching policy phase diagram + expected net utility envelope.
 
 ---
 
 ### Step 4: Mandatory Deterministic QA Gate (`satplan-figure audit`)
-Every generated figure MUST pass the deterministic Critic gate before delivery:
+Every generated figure MUST pass the deterministic Critic gate (`0` text collisions, editable Type-42 vector text, print-column font floor, `>= 300 DPI`) before delivery:
 
 ```powershell
-python -m satplan_figure audit --png path/to/fig.png --pdf path/to/fig.pdf --profile nature-science --columns double
+satplan-figure audit --png path/to/fig.png --pdf path/to/fig.pdf --profile nature-science --columns double
 ```
 
-The audit gate checks:
-- **Editable vector text**: Rejects Type-3 bitmap fonts or 0-span outlined PDFs;
-- **Print-size font floor**: Verifies effective `pt` size when scaled to target single/double column width (`89 mm` / `183 mm`);
-- **Geometric text collision**: Pairwise bounding-box intersection check across all PDF text spans;
-- **Edge clipping & print DPI**: Verifies `>= 300 DPI` at target column width, whitespace balance, border bleed, and grayscale contrast.
-
-**If `passed` is `false` (exit code `1`), fix every reported collision, small font, or clipping defect and re-run `audit` before showing the final deliverable.** Finally, visually inspect the rendered PNG yourself to confirm scientific accuracy and visual polish.
-
----
-
-## Expanding the Library On Demand
-When exploring a new sub-topic, harvest fresh open-access / arXiv vector top-journal figures (automatically filtered through the 3-tier journal whitelist, domain relevance, and visual sharpness gate) and rebuild the gallery index:
-
-```powershell
-python -m satplan_figure harvest --query "satellite constellation ALNS downlink" --limit 12
-python -m satplan_figure build-gallery
-```
+If `passed` is `false`, fix every reported collision, small font, or clipping issue and re-run `audit`, then visually inspect the rendered PNG before presenting to the user.
