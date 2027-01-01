@@ -1,0 +1,34 @@
+{
+  "plan": {
+    "template": "t29_satellite_window_assignment",
+    "params": {
+      "starts": [
+        0,
+        3,
+        8,
+        12,
+        15,
+        21
+      ],
+      "durations": [
+        4,
+        4,
+        3,
+        4,
+        3,
+        4
+      ],
+      "rewards": [
+        5,
+        8,
+        4,
+        7,
+        9,
+        5
+      ],
+      "slew": 1
+    }
+  },
+  "attempts": 1,
+  "reference_id": "tpl_02_aeos_imaging_downlink_gantt"
+}

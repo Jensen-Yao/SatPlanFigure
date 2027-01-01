@@ -1,0 +1,19 @@
+{
+  "rows": [
+    [
+      "choices"
+    ],
+    [
+      "overlap",
+      "cumulative"
+    ]
+  ],
+  "focus": "D",
+  "contrast": "D",
+  "titles": {
+    "choices": "Greedy repair decision graph",
+    "overlap": "Why D loses credit after B",
+    "cumulative": "Accumulated reward: original vs repair"
+  },
+  "caption": "From incumbent ACD (value 202, covered 38), the destroy step removes A and D to leave C; greedy repair scores A 61, B 97, D 67, E 50, and F 30, choosing B (BC value 171, covered 32). The second step rejects A (conflict AB) and scores D 25, E 50, and F 21, choosing E to reach BCE (value 221, covered 42, net +19), which is accepted. D's gain falls from 67 to 25 through duplicate coverage (BCD reaches 196), shown by the overlap panel, while the cumulative panel compares accumulated reward over elapsed time for the original and repaired schedules."
+}

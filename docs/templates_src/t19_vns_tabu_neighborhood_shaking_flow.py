@@ -70,6 +70,7 @@ def render(out_stem: Path, profile_id: str = "informs-ejor") -> Dict[str, Path]:
     # Feedback corridor along bottom
     ax.plot([0.80, 0.78, 0.78, 0.105, 0.105], [0.68, 0.68, 0.08, 0.08, 0.20], linestyle="--", color="#B45309", lw=1.15)
     draw_ortho_arrow(ax, [(0.105, 0.17), (0.105, 0.20)], color="#B45309", ls="--")
-    ax.text(0.45, 0.125, "Feedback: If $f(S_2) > f(S)$, update $S$ and reset $k=1$; else expand neighborhood $k \\to k+1$", ha="center", va="center", fontsize=6.55, fontweight="bold", color="#B45309")
+    ax.text(0.445, 0.125, "Improved move resets $k$ to 1. Otherwise advance to $k+1$.",
+            ha="center", va="center", fontsize=6.55, fontweight="bold", color="#B45309")
 
     return save_publication_figure(fig, out_stem)

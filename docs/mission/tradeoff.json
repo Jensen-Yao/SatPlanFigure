@@ -1,0 +1,346 @@
+{
+  "design": {
+    "rows": [
+      [
+        "tracks"
+      ],
+      [
+        "frontier",
+        "overlap"
+      ]
+    ],
+    "focus": "B",
+    "contrast": "D",
+    "titles": {
+      "tracks": "Six-strip atlas and coverage masks",
+      "frontier": "Coverage versus reward frontier",
+      "overlap": "Duplicate coverage and marginal credit"
+    },
+    "caption": "The strip atlas shows the six schematic footprints and coverage masks; with a 1-min settling gap and conflicts AB and DE, 12 three-pass schedules are feasible and ranked by coverage count and reward on the frontier. BCE reaches reward 221 with 42 covered cells, while ADF reaches 220 despite covering more cells, because raw pass scores differ (B 97, C 74, E 50 versus A 87, D 89, F 44) and coverage alone does not set weighted reward. From ACD, the iteration leaves C, inserts B (+97) then E (+50) for BCE (+19, accepted); the feasible second-step alternative D adds only +25 on BC (BCD, 196) through duplicate coverage, whereas A after B has null gain from conflict AB."
+  },
+  "input": {
+    "heat": [
+      [
+        1,
+        2,
+        3,
+        4,
+        2,
+        6,
+        4,
+        4
+      ],
+      [
+        4,
+        1,
+        2,
+        3,
+        7,
+        7,
+        5,
+        3
+      ],
+      [
+        3,
+        4,
+        1,
+        4,
+        8,
+        12,
+        6,
+        4
+      ],
+      [
+        2,
+        3,
+        5,
+        5,
+        9,
+        13,
+        11,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        6,
+        6,
+        10,
+        8,
+        6
+      ],
+      [
+        4,
+        1,
+        2,
+        3,
+        7,
+        7,
+        5,
+        3
+      ],
+      [
+        3,
+        4,
+        1,
+        2,
+        4,
+        8,
+        2,
+        2
+      ],
+      [
+        2,
+        3,
+        4,
+        1,
+        2,
+        5,
+        4,
+        1
+      ]
+    ],
+    "starts": [
+      0,
+      3,
+      8,
+      12,
+      15,
+      21
+    ],
+    "durations": [
+      4,
+      4,
+      3,
+      4,
+      3,
+      4
+    ],
+    "slew": 1,
+    "tracks": [
+      [
+        1,
+        2
+      ],
+      [
+        -1,
+        3
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        -1,
+        5
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "strip_width": 2,
+    "initial": "ACD",
+    "remove": "AD",
+    "weights": [
+      3,
+      2,
+      4,
+      1
+    ],
+    "uses": [
+      4,
+      7,
+      0,
+      3
+    ],
+    "scores": [
+      28,
+      14,
+      0,
+      12
+    ],
+    "reaction": 0.35
+  },
+  "calculations": {
+    "demand": 275.0,
+    "windows": {
+      "A": [
+        0.0,
+        4.0
+      ],
+      "B": [
+        3.0,
+        7.0
+      ],
+      "C": [
+        8.0,
+        11.0
+      ],
+      "D": [
+        12.0,
+        16.0
+      ],
+      "E": [
+        15.0,
+        18.0
+      ],
+      "F": [
+        21.0,
+        25.0
+      ]
+    },
+    "gap_min": 1.0,
+    "conflicts": [
+      "AB",
+      "DE"
+    ],
+    "per_pass": {
+      "A": 87.0,
+      "B": 97.0,
+      "C": 74.0,
+      "D": 89.0,
+      "E": 50.0,
+      "F": 44.0
+    },
+    "states": [
+      {
+        "plan": "ACD",
+        "covered": 38,
+        "value": 202.0,
+        "duplicate_credit": 48.0
+      },
+      {
+        "plan": "C",
+        "covered": 16,
+        "value": 74.0,
+        "duplicate_credit": 0.0
+      },
+      {
+        "plan": "BC",
+        "covered": 32,
+        "value": 171.0,
+        "duplicate_credit": 0.0
+      },
+      {
+        "plan": "BCE",
+        "covered": 42,
+        "value": 221.0,
+        "duplicate_credit": 0.0
+      }
+    ],
+    "insertion_candidates": [
+      [
+        {
+          "A": 61.0,
+          "B": 97.0,
+          "D": 67.0,
+          "E": 50.0,
+          "F": 30.0
+        },
+        "B"
+      ],
+      [
+        {
+          "A": null,
+          "D": 25.0,
+          "E": 50.0,
+          "F": 21.0
+        },
+        "E"
+      ]
+    ],
+    "change": 19.0,
+    "accepted": "BCE",
+    "feasible_triples": [
+      [
+        221.0,
+        "BCE"
+      ],
+      [
+        220.0,
+        "ADF"
+      ],
+      [
+        202.0,
+        "ACD"
+      ],
+      [
+        196.0,
+        "BCD"
+      ],
+      [
+        192.0,
+        "BCF"
+      ],
+      [
+        182.0,
+        "BEF"
+      ],
+      [
+        179.0,
+        "BDF"
+      ],
+      [
+        171.0,
+        "CDF"
+      ],
+      [
+        166.0,
+        "ACE"
+      ],
+      [
+        165.0,
+        "ACF"
+      ],
+      [
+        162.0,
+        "AEF"
+      ],
+      [
+        154.0,
+        "CEF"
+      ]
+    ],
+    "probability_before": [
+      0.3,
+      0.2,
+      0.4,
+      0.1
+    ],
+    "probability_after": [
+      0.35341365461847396,
+      0.1606425702811245,
+      0.321285140562249,
+      0.1646586345381526
+    ]
+  },
+  "issues": [],
+  "metrics": {
+    "target_width_mm": 183.0,
+    "columns": "double",
+    "possible_stroke_crossings": 0,
+    "pdf_size_mm": [
+      185.5,
+      151.9
+    ],
+    "scale_to_target_width": 0.986,
+    "editable_text_spans": 74,
+    "embedded_font_count": 2,
+    "min_text_pt_at_print": 6.51,
+    "text_collisions": 0,
+    "raster_px": [
+      2556,
+      2092
+    ],
+    "effective_dpi_at_target": 354.8,
+    "white_ratio": 0.77,
+    "border_ink_ratio": 0.0,
+    "grayscale_contrast_std": 37.57
+  }
+}

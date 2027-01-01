@@ -1,6 +1,6 @@
 """Multi-process OpenCV Structural Gate, Strict Domain-Purity Filter & dHash Deduplicator.
 
-Enforces 100% alignment with the 10 target research directions (Satellite Mission Planning,
+Screens candidates for the 10 target research directions (Satellite Mission Planning,
 Grid/Heatmap Satellite Planning, Constellation Networking, Imaging & Downlink, TT&C & RS
 Distribution, Operations Research, Resource Scheduling, ALNS, Heuristics, Intelligent
 Optimization) while rejecting plain bar/line plots and removing any off-topic pollution.
@@ -18,6 +18,7 @@ from typing import Dict, List, Optional, Tuple
 from PIL import Image
 
 from ..taxonomy import classify_topics
+from .admission import removed_ids, validate_item
 from .structural_gate import evaluate_figure_structure_and_quality, save_compact_gallery_webp
 
 DEDICATED_DOMAIN_JOURNALS = {
@@ -236,12 +237,18 @@ def run_batch_ingest(project_root: Path) -> Dict[str, object]:
         except Exception:
             rejected_ids = set()
 
-    # Re-verify existing admitted items against strict domain purity & re-classify topics cleanly!
+    blocked = removed_ids(project_root)
+    rejected_ids.update(blocked)
     existing_path = project_root / "data" / "harvested_raw.json"
     seed_existing: List[Dict[str, object]] = []
     purged_offtopic = 0
     if existing_path.exists():
         for it in json.loads(existing_path.read_text(encoding="utf-8")):
+            if it.get("review_version", 0) >= 4:
+                path = validate_item(it, project_root / "docs", blocked)
+                it["dhash"] = _compute_dhash(path)
+                seed_existing.append(it)
+                continue
             p_img = project_root / "docs" / str(it.get("image", ""))
             title = str(it.get("title") or "")
             caption = str(it.get("caption") or "")
@@ -311,7 +318,7 @@ def run_batch_ingest(project_root: Path) -> Dict[str, object]:
     rej_cache_path.write_text(json.dumps(sorted(rejected_ids)), encoding="utf-8")
 
     tier_rank = {"nature-science": 0, "cas-1-top": 1, "cas-1": 2, "ccf-a-arch": 2, "cas-2": 3, "arxiv-or-sat": 4}
-    passed_items.sort(key=lambda x: (tier_rank.get(str(x.get("journal_tier")), 9), -float(x.get("quality_score", 0))))
+    passed_items.sort(key=lambda x: (x.get("review_version", 0) < 4, tier_rank.get(str(x.get("journal_tier")), 9), -float(x.get("quality_score") or 0)))
 
     deduped: List[Dict[str, object]] = []
     accepted_hashes: List[int] = []
@@ -320,7 +327,7 @@ def run_batch_ingest(project_root: Path) -> Dict[str, object]:
     for it in passed_items:
         dh = int(it.pop("dhash", 0))
         is_dup = any(_hamming(dh, prev_h) <= 4 for prev_h in accepted_hashes) if dh else False
-        if is_dup:
+        if is_dup and it.get("review_version", 0) < 4:
             removed_dups += 1
             p_img = project_root / "docs" / str(it["image"])
             if p_img.exists():

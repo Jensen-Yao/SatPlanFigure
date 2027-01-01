@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import re
 from typing import Dict, List
 
 JOURNAL_TIERS: Dict[str, Dict[str, str]] = {
+    "journal-other": {
+        "id": "journal-other", "label": "其他已发表期刊", "badge": "其他期刊",
+        "rank": "J", "description": "有期刊出版来源，未核定分区",
+    },
     "nature-science": {
         "id": "nature-science",
         "label": "Nature / Science 及子刊",
@@ -137,9 +142,7 @@ TOPICS: Dict[str, Dict[str, object]] = {
         "label": "ALNS 算法",
         "en": "Adaptive Large Neighborhood Search (ALNS)",
         "keywords": [
-            "alns", "adaptive large neighborhood", "large neighborhood search", "lns",
-            "destroy and repair", "destroy operator", "repair operator", "shaw removal",
-            "regret insertion", "neighborhood search", "ruin and recreate",
+            "alns", "adaptive large neighborhood search", "adaptive large neighbourhood search",
         ],
     },
     "heuristic-algorithms": {
@@ -149,7 +152,7 @@ TOPICS: Dict[str, Dict[str, object]] = {
         "keywords": [
             "heuristic", "metaheuristic", "matheuristic", "tabu search", "variable neighborhood", "vns",
             "simulated annealing", "iterated local search", "greedy", "constructive heuristic",
-            "local search", "2-opt", "lin-kernighan",
+            "local search", "2-opt", "lin-kernighan", "neighborhood search", "neighbourhood search", "lns",
         ],
     },
     "intelligent-optimization": {
@@ -216,16 +219,44 @@ FIGURE_TYPES: Dict[str, Dict[str, object]] = {
 }
 
 
+_SPACE = re.compile(r"\b(?:satellites?|spacecraft|spaceborne|cubesats?|sagin|aeos\w*|earth observation|eoss?p|constellations?|gnss|dggs|orbital|leo|space air ground|ground stations?|intersatellite|space based)\b")
+_PLANNING = re.compile(r"\b(?:schedul\w*|plann\w*|replann\w*|task\w*|time windows?|target selection|observation requests?|slew\w*|strip\w*|mission management|acquisition strateg\w*|aeos\w*|eossp)\b")
+_GRID = re.compile(r"\b(?:dggs|grids?|gridded|tiles?|heat ?maps?|hotspots?|tessellat\w*|swaths?|strips?|cell partition\w*|discreti[zs]\w*|area targets?|regional coverage|region partition\w*|footprints?|coverage maps?)\b")
+_ALNS = re.compile(r"\b(?:alns|adaptive large neighbou?rhood search)\b")
+
+
+def normalize(text: str) -> str:
+    return re.sub(r"[\s_\-‐‑–—]+", " ", text.casefold())
+
+
+def focus_topics(text: str) -> list[str]:
+    """Require domain AND intent. Avoid 'lns' inside acronyms and generic heatmaps."""
+    low = normalize(text)
+    topics = []
+    if _ALNS.search(low):
+        topics.append("alns-algorithms")
+    if _SPACE.search(low):
+        if _GRID.search(low):
+            topics.append("grid-heatmap-planning")
+        if _PLANNING.search(low):
+            topics.append("sat-mission-planning")
+    return topics
+
+
 def classify_topics(text: str) -> List[str]:
     """Return all matched topic IDs ordered by match strength."""
-    low = text.lower()
+    low = normalize(text)
     scores = []
     for tid, meta in TOPICS.items():
-        hits = sum(1 for kw in meta["keywords"] if kw in low)
+        if tid in ("grid-heatmap-planning", "sat-mission-planning", "alns-algorithms"):
+            continue
+        if tid in ("constellation-networking", "imaging-downlink", "ttc-rs-distribution") and not _SPACE.search(low):
+            continue
+        hits = sum(1 for kw in meta["keywords"] if re.search(r"\b" + re.escape(normalize(kw)) + r"s?\b", low))
         if hits > 0:
             scores.append((hits, tid))
     scores.sort(reverse=True)
-    return [tid for _, tid in scores]
+    return focus_topics(text) + [tid for _, tid in scores]
 
 
 def classify_figure_type(caption: str, title: str = "") -> str:

@@ -123,6 +123,8 @@ def save_publication_figure(
     fig.savefig(str(png_path), dpi=dpi, bbox_inches="tight", pad_inches=0.05, facecolor="white")
     fig.savefig(str(pdf_path), bbox_inches="tight", pad_inches=0.05, facecolor="white")
     fig.savefig(str(svg_path), bbox_inches="tight", pad_inches=0.05, facecolor="white")
+    # Matplotlib emits a trailing separator on each SVG path line.
+    svg_path.write_bytes(b"\n".join(line.rstrip() for line in svg_path.read_bytes().splitlines()) + b"\n")
     plt.close(fig)
 
     outputs = {"png": png_path, "pdf": pdf_path, "svg": svg_path}

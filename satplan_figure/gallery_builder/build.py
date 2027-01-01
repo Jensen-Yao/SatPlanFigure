@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Dict, List
 
 from ..critic import audit_figure
+from ..harvester.admission import removed_ids, validate_item
 from ..taxonomy import FIGURE_TYPES, JOURNAL_TIERS, TOPICS
 from ..templates import list_templates, render_template
 
@@ -31,17 +32,21 @@ def build_catalog_and_index(project_root: Path, re_render_templates: bool = Fals
 
     # 1. Load harvested top-journal figures
     harvested_file = data_dir / "harvested_raw.json"
+    recent_file = data_dir / "curation_v5.json"
+    recent = set(json.loads(recent_file.read_bytes())["ids"]) if recent_file.exists() else set()
     harvested: List[Dict[str, object]] = []
     if harvested_file.exists():
         raw_list = json.loads(harvested_file.read_text(encoding="utf-8"))
+        blocked = removed_ids(project_root)
+        if len({it["id"] for it in raw_list}) != len(raw_list):
+            raise ValueError("Duplicate reference IDs")
         for item in raw_list:
-            img_rel = str(item.get("image") or "")
-            if (docs_dir / img_rel).exists():
-                harvested.append(item)
+            validate_item(item, docs_dir, blocked)
+            harvested.append(item)
 
     # 2. Build template entries & copy clean Python source + diagram_engine into docs/templates_src/
     tpl_pkg_dir = project_root / "satplan_figure" / "templates"
-    for helper_py in ("diagram_engine.py", "style_kit.py"):
+    for helper_py in ("diagram_engine.py", "style_kit.py", "_mechanisms.py", "_mission_data.py"):
         if (tpl_pkg_dir / helper_py).exists():
             shutil.copy2(tpl_pkg_dir / helper_py, tpl_src_dir / helper_py)
     template_entries: List[Dict[str, object]] = []
@@ -52,10 +57,12 @@ def build_catalog_and_index(project_root: Path, re_render_templates: bool = Fals
         webp_path = stem.with_suffix(".webp")
         png_path = stem.with_suffix(".png")
         pdf_path = stem.with_suffix(".pdf")
-        if re_render_templates or not webp_path.exists() or not pdf_path.exists():
+        if re_render_templates or not all(stem.with_suffix(ext).is_file() for ext in (".webp", ".png", ".pdf", ".svg")):
             render_template(tid, stem)
 
         audit_rep = audit_figure(png_path=png_path, pdf_path=pdf_path, profile_id=meta["profile"], columns="double")
+        if not audit_rep.passed:
+            raise ValueError(f"Template {tid} failed audit: {audit_rep.issues}")
         src_py = tpl_pkg_dir / f"{mod_name}.py"
         dst_py = tpl_src_dir / f"{mod_name}.py"
         code_text = ""
@@ -120,7 +127,7 @@ def build_catalog_and_index(project_root: Path, re_render_templates: bool = Fals
         key=lambda x: (
             type_priority.get(str(x.get("figure_type")), 2),
             tier_order.get(str(x.get("journal_tier")), 9),
-            -float(x.get("quality_score", 0)),
+            -float(x.get("quality_score") or 0),
         )
     )
 
@@ -149,26 +156,39 @@ def build_catalog_and_index(project_root: Path, re_render_templates: bool = Fals
         jt = str(it.get("journal_tier") or "")
         if jt in tier_counts:
             tier_counts[jt] += 1
-        if it.get("source_kind") != "builtin-template" and it.get("journal"):
+        if jt not in {"arxiv-or-sat", "ccf-a-arch", "template-verified"} and it.get("journal"):
             journal_set.add(str(it["journal"]))
 
         compact = {
             "id": it["id"],
+            "new_reference": it["id"] in recent,
             "sk": it.get("source_kind", ""),
             "t": it.get("title", ""),
-            "c": (it.get("caption") or "")[:560],
-            "a": (it.get("authors") or "")[:140],
+            "c": it.get("caption") or "",
+            "a": it.get("authors") or "",
+            "journal_citation": it.get("journal_citation", ""),
+            "source_version": it.get("source_version", ""),
+            "doi": it.get("doi",""),
+            "domain": it.get("domain",""),
+            "coverage_role": it.get("coverage_role",""),
             "j": it.get("journal", ""),
             "jt": jt,
             "y": int(it.get("year") or 2024),
             "u": it.get("paper_url", ""),
-            "lic": it.get("license", "CC BY 4.0"),
+            "lic": it.get("license") or "Verify source license",
+            "focus": [key for key in it.get("topics", []) if key in {"sat-mission-planning", "alns-algorithms", "grid-heatmap-planning"}],
+            "notes": it.get("layout_notes", ""),
+            "alns_evidence": it.get("alns_evidence",""),
+            "grid_evidence": it.get("grid_evidence", ""),
+            "source_image_url": it.get("source_image_url",""),
+            "license_url": it.get("license_url",""),
+            "figure_label": it.get("figure_label",""),
             "tp": it.get("topics") or [],
             "ft": ft,
             "img": it.get("image", ""),
             "w": it.get("width", 1100),
             "h": it.get("height", 750),
-            "q": it.get("quality_score", 80.0),
+            "q": it.get("quality_score"),
         }
         if it.get("source_kind") == "builtin-template":
             compact["tn"] = it.get("template_name", "")
@@ -180,7 +200,9 @@ def build_catalog_and_index(project_root: Path, re_render_templates: bool = Fals
 
     stats = {
         "total_figures": len(all_items),
-        "real_top_journal_figures": len(harvested),
+        "real_figures": len(harvested),
+        "journal_figures": sum(n for key,n in tier_counts.items() if key not in {"arxiv-or-sat", "ccf-a-arch", "template-verified"}),
+        "real_top_journal_figures": tier_counts["nature-science"] + tier_counts["cas-1-top"],
         "verified_templates": len(template_entries),
         "structural_figures": structural_total,
         "structural_percentage": round(structural_total * 100.0 / max(1, len(all_items)), 1),
@@ -191,7 +213,7 @@ def build_catalog_and_index(project_root: Path, re_render_templates: bool = Fals
     }
 
     full_catalog = {
-        "version": "2.0.0",
+        "version": "5.0.0",
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "stats": stats,
         "taxonomy": {
@@ -212,9 +234,9 @@ def build_catalog_and_index(project_root: Path, re_render_templates: bool = Fals
 
     # 3. Rebuild SQLite FTS5 index
     db_path = data_dir / "satplan_figures.sqlite"
-    if db_path.exists():
-        db_path.unlink()
-    conn = sqlite3.connect(str(db_path))
+    tmp_path = db_path.with_suffix(".sqlite.tmp")
+    tmp_path.unlink(missing_ok=True)
+    conn = sqlite3.connect(str(tmp_path))
     cur = conn.cursor()
     cur.execute(
         """
@@ -270,7 +292,7 @@ def build_catalog_and_index(project_root: Path, re_render_templates: bool = Fals
                 json.dumps(topics_list, ensure_ascii=False),
                 it.get("figure_type", ""),
                 it.get("image", ""),
-                float(it.get("quality_score") or 0.0),
+                it.get("quality_score"),
                 json.dumps(it, ensure_ascii=False),
             ),
         )
@@ -288,4 +310,5 @@ def build_catalog_and_index(project_root: Path, re_render_templates: bool = Fals
 
     conn.commit()
     conn.close()
+    tmp_path.replace(db_path)
     return stats

@@ -1,8 +1,12 @@
-"""Automated verification suite for SatPlanFigure v3."""
+"""Check the gallery, admission logic and CLI against the actual delivered assets."""
 
 from __future__ import annotations
 
 import json
+import sqlite3
+from contextlib import closing
+import fitz
+import cv2
 import subprocess
 import sys
 import tempfile
@@ -19,7 +23,9 @@ from satplan_figure.critic import audit_figure
 from satplan_figure.harvester.journal_whitelist import match_journal
 from satplan_figure.harvester.quality_gate import evaluate_paper_relevance
 from satplan_figure.harvester.structural_gate import evaluate_figure_structure_and_quality
-from satplan_figure.taxonomy import FIGURE_TYPES, JOURNAL_TIERS, TOPICS
+from satplan_figure.harvester.structural_gate import aligned_columns, SYNTHETIC
+from satplan_figure.harvester.admission import validate_item
+from satplan_figure.taxonomy import FIGURE_TYPES, JOURNAL_TIERS, TOPICS, classify_topics
 from satplan_figure.templates import list_templates
 
 
@@ -80,11 +86,11 @@ class SatPlanFigureTestSuite(unittest.TestCase):
         self.assertTrue(rep_arch.passed, f"Architecture schematic should pass, got: {rep_arch}")
         self.assertTrue(rep_arch.is_structural)
 
-    def test_ten_topics_and_twentyeight_templates_pass_critic(self) -> None:
+    def test_topics_and_all_registered_templates_pass_critic(self) -> None:
         self.assertEqual(len(TOPICS), 10)
         self.assertEqual(len(FIGURE_TYPES), 5)
         tpls = list_templates()
-        self.assertEqual(len(tpls), 28)
+        self.assertEqual(len(tpls), 38)
         figs_dir = PROJECT_ROOT / "docs" / "figures"
         for meta in tpls:
             png_p = figs_dir / f"{meta['id']}.png"
@@ -112,9 +118,100 @@ class SatPlanFigureTestSuite(unittest.TestCase):
         cat_path = PROJECT_ROOT / "docs" / "data" / "catalog.json"
         if cat_path.exists():
             cat = json.loads(cat_path.read_text(encoding="utf-8"))
-            self.assertGreaterEqual(cat["stats"]["total_figures"], 3000)
-            self.assertGreaterEqual(cat["stats"]["verified_templates"], 28)
-            self.assertGreaterEqual(cat["stats"]["structural_percentage"], 90.0)
+            self.assertEqual(cat["stats"]["total_figures"], len(cat["figures"]))
+            self.assertEqual(cat["stats"]["verified_templates"], len(list_templates()))
+            self.assertGreaterEqual(cat["stats"]["journal_figures"], 200)
+
+    def test_catalog_sources_exclusions_and_integrity(self):
+        data = PROJECT_ROOT / "data"
+        manifest = json.loads((data/"curation_v4.json").read_bytes())
+        candidates = json.loads((data/"harvested_raw.json").read_bytes())
+        cat = json.loads((PROJECT_ROOT/"docs/data/catalog.json").read_bytes())
+        removed = set(manifest["removed"])
+        current = {a["id"] for a in candidates}
+        self.assertIn("ar5_2612_13129_f7", removed)
+        self.assertFalse(current.intersection(removed))
+        self.assertTrue(set(manifest["new"]).issubset(current))
+        self.assertEqual(len(current),len(candidates))
+        self.assertEqual(len(current),cat["stats"]["real_figures"])
+        self.assertEqual(cat["stats"]["journal_figures"],sum(
+            a["journal_tier"] not in {"arxiv-or-sat","ccf-a-arch"} for a in candidates))
+        for a in candidates:
+            validate_item(a, PROJECT_ROOT/"docs", removed)
+            if a["id"] in manifest["new"]:
+                self.assertTrue(a.get("doi") and a.get("license_url") and a.get("source_image_url"),a["id"])
+                self.assertNotIn(a["journal_tier"], {"arxiv-or-sat","ccf-a-arch"})
+        ids = {a["id"] for a in cat["figures"]}
+        self.assertEqual(ids, {p.stem for p in (PROJECT_ROOT/"docs/figures").glob("*.webp")})
+        with closing(sqlite3.connect((data/"satplan_figures.sqlite").as_uri()+"?mode=ro", uri=True)) as con:
+            self.assertEqual(ids,{r[0] for r in con.execute("select id from figures")})
+            self.assertEqual(ids,{r[0] for r in con.execute("select id from figures_fts")})
+        topics = {a["id"]:a["topics"] for a in candidates}
+        self.assertIn("alns-algorithms",topics["paper_2412_09090_f2"])
+        self.assertIn("sat-mission-planning",topics["paper_2206_10178_f5"])
+        self.assertIn("grid-heatmap-planning",topics["pasp_adcfc6_f3"])
+
+    def test_review_batch_visibility_and_provenance(self):
+        data = PROJECT_ROOT / "data"
+        added = json.loads((data/"curation_v5.json").read_bytes())
+        refs = json.loads((data/"harvested_raw.json").read_bytes())
+        recent = set(added["ids"])
+        self.assertEqual(len(recent),added["added_figures"])
+        self.assertFalse(recent.intersection(added["upgraded_ids"]))
+        self.assertEqual(len(refs),added["prior_figures"]+len(recent))
+        rejected = set(json.loads((data/"review_exclusions.json").read_bytes())["ids"])
+        self.assertFalse({r["id"] for r in refs}.intersection(rejected))
+        catalog = json.loads((PROJECT_ROOT/"docs/data/catalog.json").read_bytes())
+        self.assertEqual({r["id"] for r in catalog["figures"] if r.get("new_reference")},recent)
+        self.assertTrue(any(r.get("alns_evidence")=="caption" for r in refs))
+        for row in refs:
+            if row["id"] in recent:
+                self.assertTrue(all(row.get(k) for k in ("doi","authors","license_url","source_image_url",
+                                                         "source_sha256","preview_sha256","figure_label","layout_notes")))
+                self.assertNotIn(row["journal_tier"],{"arxiv-or-sat","ccf-a-arch"})
+            if "alns-algorithms" in row["topics"]:
+                self.assertIn(row.get("alns_evidence"),{"paper","title","caption"})
+
+    def test_reject_touching_bars_and_generic_labels(self):
+        rgb = np.full((420, 690, 3),255,dtype=np.uint8)
+        for i in range(4):
+            for j,color in enumerate([(226,156,10),(4,148,115),(199,121,161)]):
+                x = 14 + i*165 + j*43
+                rgb[100+15*i-24*j:360,x:x+43] = color
+        self.assertGreaterEqual(aligned_columns(cv2.cvtColor(rgb,cv2.COLOR_RGB2HSV)), 10)
+        self.assertTrue(SYNTHETIC.search("Figure 4. Mission planning framework and orbital schematic for A Study"))
+        self.assertNotIn("alns-algorithms",classify_topics("Local neighborhood search and VLNs"))
+        self.assertIn("alns-algorithms",classify_topics("Adaptive Large Neighbourhood Search"))
+        self.assertNotIn("grid-heatmap-planning",classify_topics("A confusion matrix heatmap"))
+
+    def test_exact_id_and_unscored_reference_in_text_cli(self):
+        from contextlib import redirect_stdout
+        import io
+        from unittest.mock import patch
+        from satplan_figure.cli import main
+        stream = io.StringIO()
+        with redirect_stdout(stream), patch.object(sys, "argv", ["satplan-figure","search","--id","paper_2412_09090_f2"]):
+            self.assertEqual(main(),0)
+        self.assertIn("European Journal of Operational Research",stream.getvalue())
+        with redirect_stdout(io.StringIO()) as stream, patch.object(sys,"argv",["satplan-figure","search","网格热力驱动规划","--limit","1","--journal-only","--json"]):
+            self.assertEqual(main(),0)
+        hit = json.loads(stream.getvalue())[0]
+        self.assertEqual(hit["grid_evidence"],"heat-weighted")
+        self.assertTrue(hit["text_blueprint"]["measured_layout"]["regions"])
+
+    def test_new_critic_flags_crossing_and_missing_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            p = Path(folder)/"crossing.pdf"
+            with fitz.open() as doc:
+                page = doc.new_page()
+                page.insert_text((100,100), "Observation windows", fontsize=14)
+                page.draw_line((90,95),(280,95), width=1.0)
+                doc.save(p)
+            report = audit_figure(pdf_path=p, png_path=p.with_suffix(".png"))
+            codes={v.code for v in report.issues}
+            self.assertIn("POSSIBLE_STROKE_THROUGH_LABEL",codes)
+            self.assertIn("FILE_NOT_FOUND",codes)
+            self.assertFalse(report.passed)
 
 
 if __name__ == "__main__":

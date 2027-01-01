@@ -1,0 +1,37 @@
+{
+  "stages": [
+    {
+      "title": "Weighted Demand Grid",
+      "steps": [
+        "Grid the target region",
+        "Map cloud obstruction",
+        "Discount cell demand"
+      ]
+    },
+    {
+      "title": "Feasible Strip Set",
+      "steps": [
+        "Enforce visibility",
+        "Respect slew limits",
+        "Generate feasible strips"
+      ]
+    },
+    {
+      "title": "Adaptive ALNS Search",
+      "steps": [
+        "Destroy selected strips",
+        "Insert by regret score",
+        "Update adaptive weights"
+      ]
+    },
+    {
+      "title": "Execute and Downlink",
+      "steps": [
+        "Command imaging passes",
+        "Downlink captured data",
+        "Report uncovered demand"
+      ]
+    }
+  ],
+  "feedback": "Uncovered demand returns to the grid"
+}

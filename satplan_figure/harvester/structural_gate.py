@@ -1,6 +1,6 @@
-"""OpenCV + Semantic Ultra-Clean Structural Figure Gate for SatPlanFigure v3.0.
+"""OpenCV and caption heuristics for SatPlanFigure.
 
-Zero-tolerance extermination of low-quality / mundane charts:
+Candidate checks before visual review:
 1. REQUIRES explicit architectural, framework, schematic, workflow, topology,
    spatiotemporal orbit/grid/swath, decomposition, or Gantt diagram semantics.
 2. VETOES metric/statistical captions ("Number of...", "RMSE", "Convergence",
@@ -47,7 +47,7 @@ RE_METRIC_VETO = re.compile(
     r"convergence\s+performance|convergence\s+comparison|convergence\s+of|"
     r"computation\s+time|cpu\s+time|running\s+time|runtime|execution\s+time|"
     r"training\s+curve|learning\s+curve|reward\s+curve|loss\s+curve|"
-    r"average\s+gap|avg\.?\s+gap|optimality\s+gap|cost\s+comparison|"
+    r"average\s+gap|avg\.?\s+gap|optimality\s+gap|relative\s+gap|gap\s+reduction\w*|cost\s+comparison|"
     r"performance\s+comparison|performance\s+evaluation\s+of|comparison\s+of\s+different|"
     r"comparison\s+between|comparison\s+with|comparison\s+of\s+the\s+average|"
     r"impact\s+of|effect\s+of|influence\s+of|sensitivity\s+analysis|parameter\s+sensitivity|"
@@ -118,6 +118,35 @@ def save_compact_gallery_webp(src_path: Path, dst_webp: Path, max_width: int = 1
         return w, h
 
 
+SYNTHETIC = re.compile(
+    r"(?:system architecture and (?:mission )?schematic for|mission planning framework and orbital schematic for|"
+    r"system framework and mechanism for|overall method (?:& optimization )?framework\)|problem scenario & overview teaser\)|conceptual mechanism illustration\))", re.I
+)
+
+
+def aligned_columns(hsv: np.ndarray) -> int:
+    """Split touching bars by hue. Require a common baseline AND unequal heights."""
+    h, w = hsv.shape[:2]
+    hue, sat, val = cv2.split(hsv)
+    pixels = (sat > 62) & (val > 65)
+    rects = []
+    for band in np.unique(hue[pixels] // 15):
+        mask = ((hue // 15 == band) & pixels).astype(np.uint8)
+        if mask.sum() < w * h * .003:
+            continue
+        _, _, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=4)
+        for x, y, dx, dy, size in stats[1:]:
+            if 3 <= dx <= w * .14 and dy >= h * .047 and size >= .82 * dx * dy:
+                rects.append((x, y + dy, dx, dy))
+    best = 0
+    for _, base, width, _ in rects:
+        group = [(x, dy) for x, b, dx, dy in rects
+                 if abs(b - base) <= max(2, .008*h) and abs(dx-width) <= max(3, width*.20)]
+        if len(group) >= 5 and np.ptp([dy for x, dy in group]) > h*.055:
+            best = max(best, len(set(x for x, dy in group)))
+    return best
+
+
 def evaluate_figure_structure_and_quality(
     image_path: Path,
     caption: str = "",
@@ -140,7 +169,9 @@ def evaluate_figure_structure_and_quality(
     metric_hit = RE_METRIC_VETO.search(cleaned_cap)
 
     if require_high_design:
-        if metric_hit and not RE_FIG1_OVERVIEW_OVERRIDE.search(cleaned_cap):
+        if SYNTHETIC.search(cleaned_cap):
+            return StructuralAudit(False, 0, "", False, 0, 0, 0, 0, 0, 0, "Synthetic caption")
+        if metric_hit and (not RE_FIG1_OVERVIEW_OVERRIDE.search(cleaned_cap) or re.search(r"gap reduction|bar chart|histogram|box plot", low_cap)):
             return StructuralAudit(False, 0, "", False, 0, 0, 0, 0, 0, 0, f"Metric/statistical plot veto ({metric_hit.group(0)})")
         if struct_hits == 0:
             return StructuralAudit(False, 0, "", False, 0, 0, 0, 0, 0, 0, "No architectural/diagram cue in caption")
@@ -212,6 +243,9 @@ def evaluate_figure_structure_and_quality(
 
     # 3. Solid Vertical & Common-Baseline Horizontal Bar Chart Detector (catches thin 3px grouped bars too!)
     if require_high_design:
+        count = aligned_columns(hsv)
+        if count >= 5:
+            return StructuralAudit(False, 0, "", False, w, h, 0, hue_clusters, white_ratio, 0, f"Grouped bar chart ({count} columns)")
         num_labels, _, cstats, _ = cv2.connectedComponentsWithStats(colorful_pixels.astype(np.uint8), connectivity=4)
         v_bottoms = []
         h_lefts = []
@@ -303,6 +337,8 @@ def evaluate_figure_structure_and_quality(
             )
 
     fig_type = classify_figure_type(cleaned_cap, paper_title)
+    if fig_type == "benchmark-pareto" and require_high_design:
+        return StructuralAudit(False, 0, fig_type, False, w, h, module_boxes, hue_clusters, white_ratio, sharpness, "Statistical figure")
     if fig_type == "benchmark-pareto":
         if any(w_cue in low_cap for w_cue in ("grid", "swath", "strip", "orbit", "ground track", "heatmap", "slew", "footprint", "skyplot", "dggs")):
             fig_type = "spatiotemporal-grid"
@@ -336,5 +372,5 @@ def evaluate_figure_structure_and_quality(
         hue_clusters,
         round(white_ratio, 3),
         round(sharpness, 1),
-        "Passed v3.0 ultra-clean structural gate",
+        "Passed automated checks; verify relevance and visual quality",
     )

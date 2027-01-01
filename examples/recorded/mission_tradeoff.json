@@ -1,0 +1,19 @@
+{
+  "rows": [
+    [
+      "tracks"
+    ],
+    [
+      "frontier",
+      "overlap"
+    ]
+  ],
+  "focus": "B",
+  "contrast": "D",
+  "titles": {
+    "tracks": "Six-strip atlas and coverage masks",
+    "frontier": "Coverage versus reward frontier",
+    "overlap": "Duplicate coverage and marginal credit"
+  },
+  "caption": "The strip atlas shows the six schematic footprints and coverage masks; with a 1-min settling gap and conflicts AB and DE, 12 three-pass schedules are feasible and ranked by coverage count and reward on the frontier. BCE reaches reward 221 with 42 covered cells, while ADF reaches 220 despite covering more cells, because raw pass scores differ (B 97, C 74, E 50 versus A 87, D 89, F 44) and coverage alone does not set weighted reward. From ACD, the iteration leaves C, inserts B (+97) then E (+50) for BCE (+19, accepted); the feasible second-step alternative D adds only +25 on BC (BCD, 196) through duplicate coverage, whereas A after B has null gain from conflict AB."
+}

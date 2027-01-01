@@ -109,7 +109,8 @@ body {
 
 .stat-strip {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 4px 16px;
   font-size: 13px;
   color: var(--ink-secondary);
   background: var(--bg-paper);
@@ -188,6 +189,7 @@ body {
 
 .kind-segmented {
   display: inline-flex;
+  flex-wrap: wrap;
   border: 1px solid var(--border-strong);
   border-radius: 6px;
   overflow: hidden;
@@ -401,7 +403,8 @@ body {
   border-color: var(--tier-a-bd);
 }
 
-.tier-cas-2 {
+.tier-cas-2,
+.tier-journal-other {
   background: var(--tier-b-bg);
   color: var(--tier-b-fg);
   border-color: var(--tier-b-bd);
@@ -567,8 +570,8 @@ body {
 }
 
 /* Lightbox Modal */
-.modal-backdrop[hidden] {
-  display: none;
+[hidden] {
+  display: none !important;
 }
 
 .modal-backdrop {
@@ -679,6 +682,12 @@ body {
 }
 
 .meta-header {
+  position: sticky;
+  top: -18px;
+  z-index: 1;
+  background: var(--bg-surface);
+  margin: -18px 0 -8px;
+  padding: 18px 0 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -705,6 +714,7 @@ body {
 }
 
 .meta-kv {
+  margin: 0;
   background: var(--bg-paper);
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -723,6 +733,12 @@ body {
 .meta-kv dd {
   margin: 0;
   color: var(--ink-primary);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.stage-controls .icon-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .caption-block h3,
@@ -783,6 +799,23 @@ body {
   background: var(--bg-paper);
 }
 
+.prompt-copy-box + .prompt-copy-box {
+  margin-top: 10px;
+}
+
+.code-preview-block {
+  flex-shrink: 0;
+}
+
+.copy-btn {
+  cursor: pointer;
+  color: var(--accent);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 3px 8px;
+}
+
 .prompt-copy-header {
   display: flex;
   align-items: center;
@@ -816,7 +849,8 @@ body {
 
 @media (max-width: 960px) {
   .modal-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     height: 95vh;
   }
   .modal-stage {
@@ -830,4 +864,18 @@ body {
   .topbar-actions {
     align-items: flex-start;
   }
+}
+
+@media (max-width: 600px) {
+  .container { padding-inline: 12px; }
+  .filter-panel { padding: 12px; }
+  .filter-group { flex-direction: column; gap: 4px; }
+  .filter-label { flex-basis: auto; }
+  .kind-segmented { flex-wrap: wrap; }
+  .seg-btn { flex: 1 0 auto; padding: 7px 9px; }
+  .modal-backdrop { padding: 6px; }
+  .modal-meta { padding: 12px; }
+  .meta-header { top: -12px; margin-top: -12px; padding-top: 12px; }
+  .stage-toolbar { flex-wrap: wrap; }
+  .gallery-grid { grid-template-columns: minmax(0, 1fr); }
 }

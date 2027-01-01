@@ -56,9 +56,10 @@ def render(out_stem: Path, profile_id: str = "nature-science") -> Dict[str, Path
             facecolor=col, alpha=0.18, edgecolor=col, lw=1.2, zorder=2
         )
         ax_kin.add_patch(rect)
-        ax_kin.text(t0 + 0.5 * (t1 - t0), ang + half_h + 1.8, lbl, fontsize=6.2, fontweight="bold", ha="center", color=col)
+        label_x, label_y = ((10, -24) if ang == -24 else (0.5 * (t0+t1), ang + half_h + 1.8))
+        ax_kin.text(label_x, label_y, lbl, fontsize=6.2, fontweight="bold", ha="center", color=col)
 
-    # Feasible Bang-Bang slew trajectory i -> j
+    # Smooth cubic slew i -> j with zero endpoint rates.
     t_slew = np.linspace(14.0, 31.0, 60)
     u = (t_slew - 14.0) / 17.0
     s_curve = 18.0 + (-14.0 - 18.0) * (3 * u**2 - 2 * u**3)
@@ -68,7 +69,7 @@ def render(out_stem: Path, profile_id: str = "nature-science") -> Dict[str, Path
 
     # Max angular rate cone from end of task i (t=14, roll=18)
     cone_t = np.linspace(14.0, 34.0, 50)
-    max_rate = 2.15  # deg/s
+    max_rate = 3.0  # deg/s, above the cubic peak rate (1.5*32/17).
     ax_kin.plot(cone_t, 18.0 - max_rate * (cone_t - 14.0), "--", color="#64748B", lw=1.0, label="Max Slew Rate Cone ($\\omega_m$)")
     ax_kin.fill_between(cone_t, 18.0 - max_rate * (cone_t - 14.0), 18.0 + np.minimum(14, max_rate * (cone_t - 14.0)), color="#94A3B8", alpha=0.10)
 
@@ -86,7 +87,7 @@ def render(out_stem: Path, profile_id: str = "nature-science") -> Dict[str, Path
     ax_kin.axhline(0, color="#CBD5E1", lw=0.6)
     ax_kin.grid(True, linestyle=":", color="#E2E8F0")
     ax_kin.set_title("Time-Dependent Slew Transition Feasibility", pad=6, fontweight="bold")
-    ax_kin.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#E2E8F0", fontsize=6.4)
+    ax_kin.legend(loc="upper center", bbox_to_anchor=(.5, -.17), frameon=False, fontsize=6.4)
     despine(ax_kin)
     add_panel_label(ax_kin, "a", case=label_case, x=-0.13, y=1.05)
 
@@ -125,8 +126,9 @@ def render(out_stem: Path, profile_id: str = "nature-science") -> Dict[str, Path
     for idx_e, (u_n, v_n, reason) in enumerate(disjunctive_edges):
         x0, y0, _ = nodes[u_n]
         x1, y1, _ = nodes[v_n]
-        ax_g.plot([x0, x1], [y0, y1], "--", color=SERIES_COLORS[3], lw=1.3, zorder=1)
         y_lbl = 1.24 if idx_e % 2 == 0 else 0.76
+        for start, end in [(y0-.19, y_lbl+.095), (y_lbl-.095, y1+.19)]:
+            ax_g.plot([x0, x1], [start, end], "--", color=SERIES_COLORS[3], lw=1.3, zorder=1)
         ax_g.text(
             0.5 * (x0 + x1), y_lbl, reason,
             fontsize=6.1, color=SERIES_COLORS[3], ha="center", va="center", fontweight="bold",

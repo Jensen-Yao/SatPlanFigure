@@ -1,0 +1,28 @@
+{
+  "plan": {
+    "template": "t32_alns_operator_credit",
+    "params": {
+      "weights": [
+        3,
+        2,
+        4,
+        1
+      ],
+      "uses": [
+        4,
+        7,
+        0,
+        3
+      ],
+      "scores": [
+        28,
+        14,
+        0,
+        12
+      ],
+      "reaction": 0.35
+    }
+  },
+  "attempts": 1,
+  "reference_id": "ar5_2211_00759_f1"
+}

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>卫星观测规划 · DeepSeek 绘图实测 | SatPlanFigure</title>
+<link rel="stylesheet" href="mission.css">
+<script defer src="mission.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html">SatPlanFigure</a>
+  <span class="eyebrow">DeepSeek 绘图实测</span>
+  <a href="../index.html" class="back">返回图库 ↗</a>
+</header>
+<main>
+  <div class="head">
+    <h1>卫星观测规划</h1>
+    <nav aria-label="切换科研图" id="figures">
+      <button aria-pressed="true" data-figure="planning"><small>01</small>观测规划</button>
+      <button aria-pressed="false" data-figure="search"><small>02</small>插入决策</button>
+      <button aria-pressed="false" data-figure="tradeoff"><small>03</small>方案权衡</button>
+    </nav>
+  </div>
+  <section class="plate" aria-label="科研图与图注">
+    <button class="paper" id="enlarge" title="放大查看当前图" aria-label="放大查看当前图">
+      <img src="planning.webp" id="paper" alt="卫星成像几何、六个观测时间窗和一次 ALNS 破坏修复的空间效果">
+      <span aria-hidden="true">⤢</span>
+    </button>
+    <aside>
+      <section aria-live="polite">
+        <div class="kicker" id="number"></div>
+        <h2 id="title"></h2>
+        <p id="insight"></p>
+        <div class="stat" id="takeaway"></div>
+      </section>
+      <a class="go" href="#lab">试排六条观测带 <span>↓</span></a>
+      <div class="files">
+        <div class="kicker">下载本图</div>
+        <div id="downloads"></div>
+      </div>
+      <button id="previous">查看上版四栏图 <span>↗</span></button>
+      <p class="fine">DeepSeek 规划图面结构，Python 根据同一组模拟数据计算并绘制。</p>
+    </aside>
+  </section>
+  <section id="lab">
+    <div class="lab-head">
+      <div><div class="kicker">模拟算例 · 8 × 8 网格</div><h2>自己排一次观测任务</h2></div>
+      <button id="play" class="solid">▶ 演示一次破坏与修复</button>
+    </div>
+    <div class="steps" aria-label="方案快捷切换">
+      <button data-plan="ACD"><small>初始方案</small>ACD</button><span>→</span>
+      <button data-plan="C"><small>移除 A、D</small>C</button><span>→</span>
+      <button data-plan="BC"><small>插入 B</small>BC</button><span>→</span>
+      <button data-plan="BCE"><small>插入 E</small>BCE</button>
+    </div>
+    <div class="simulation">
+      <div class="map">
+        <div class="row"><h3 id="grid-title">观测覆盖</h3><button id="mode" aria-pressed="false">查看需求热力图</button></div>
+        <div id="grid" role="group" aria-label="需求网格，各格数字代表需求权重"></div>
+        <div id="legend"></div>
+      </div>
+      <div class="schedule">
+        <div class="row"><h3>选择观测带 <small id="count"></small></h3><button id="clear">清空</button></div>
+        <div class="track-labels"><span>条带</span><span>时段</span><span>时间窗（分钟）</span><span>原值</span><span>操作</span></div>
+        <div id="tracks"></div>
+        <div class="axis"><div id="ticks"></div></div>
+        <p class="fine">最多选 3 条，相邻观测至少间隔 1 分钟。A 与 B、D 与 E 互斥。重叠网格只计一次。</p>
+        <div class="results" aria-live="polite">
+          <div><span>当前方案</span><strong id="plan"></strong></div>
+          <div><span>覆盖格数</span><strong id="cells"></strong></div>
+          <div><span>重复收益</span><strong id="duplicate"></strong></div>
+          <div><span>净收益</span><strong id="value"></strong></div>
+        </div>
+        <p id="message" role="status"></p>
+      </div>
+    </div>
+    <section class="choices">
+      <div class="row"><h3>全部可行的三次观测方案</h3><span class="fine">按净收益排序</span></div>
+      <div id="alternatives"></div>
+    </section>
+  </section>
+</main>
+<footer><span>SatPlanFigure · 模拟算例</span><a href="#figures">回看科研图 ↑</a></footer>
+<dialog id="viewer" aria-labelledby="view-title">
+  <div class="row"><strong id="view-title"></strong><button id="close" aria-label="关闭">关闭 ×</button></div>
+  <div id="scroll"><img id="full" alt=""></div>
+  <div class="row"><button id="zoom">原始尺寸</button><button id="switch"></button></div>
+</dialog>
+</body>
+</html>

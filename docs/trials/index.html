@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>DeepSeek 绘图实测 · SatPlanFigure</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142d40;font-family:system-ui,"Microsoft YaHei",sans-serif;background:#f6f8f9}
+main{margin:0 auto;max-width:1140px;padding:34px clamp(16px,4vw,54px) 64px}
+a{color:#00695e;text-decoration-thickness:1px;text-underline-offset:4px}nav,footer{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px 24px;font-size:14px}nav{justify-content:space-between;margin-bottom:50px}h1,h2{letter-spacing:-.03em;line-height:1.35}h1{font-size:clamp(31px,4vw,46px);margin:14px 0}h2{font-size:clamp(22px,3vw,29px);margin:0}p{color:#425669;line-height:1.8;max-width:49em}span{color:#08776e;font-size:.78em;font-weight:650;font-variant-numeric:tabular-nums;margin-right:12px}strong{color:#00695e}section{border-top:1px solid #b5cccf;margin-top:38px;padding-top:28px;scroll-margin-top:12px}img{background:white;width:100%;display:block;padding:1.5%;margin:20px 0;border:1px solid #dde6ea}footer{font-weight:550}footer a:last-child{margin-left:auto}a:focus-visible{outline:2px solid #00594f;outline-offset:5px}@media print{nav,footer{display:none}section{break-inside:avoid}body{background:white}main{padding:0}}
+</style>
+</head><body><main>
+<nav><a href="../index.html">← SatPlanFigure 图库</a><a href="verification.json">查看独立验算记录</a></nav>
+<h1>DeepSeek 绘图实测</h1>
+<p>四个任务均由<strong>本机 DeepSeek Harness</strong> 选取模板并输出 JSON。框架图由模型拟定英文步骤，三张定量图使用预先给定的模拟数据。Python 负责计算与矢量绘制。所有案例首轮通过输入一致性和版面检查，另用独立算法核对数值。</p>
+<footer><a href="#architecture">01 从网格需求到数传的闭环</a><a href="#windows">02 给相邻观测留出机动时间</a><a href="#operator">03 按调用回报调整算子概率</a><a href="#grid">04 只计算新覆盖的网格需求</a></footer>
+<section id="architecture"><h2><span>01</span>从网格需求到数传的闭环</h2>
+<p>DeepSeek 根据文字要求编排四个阶段、十二项操作和一条反馈。云量影响需求权重，可见性与侧摆约束限制候选条带，ALNS 用后悔值修复，再将未满足需求反馈给网格。</p><a href="architecture.pdf"><img src="architecture.webp" alt="从网格需求到数传的闭环。DeepSeek 根据文字要求编排四个阶段、十二项操作和一条反馈。云量影响需求权重，可见性与侧摆约束限制候选条带，ALNS 用后悔值修复，再将未满足需求反馈给网格。"></a>
+<footer><a href="architecture.pdf">PDF</a><a href="architecture.svg">SVG</a><a href="architecture.png">PNG</a><a href="architecture.params.json">参数 JSON</a><a href="../index.html?template=t35">模板 t35 与 Python 源码 →</a></footer></section>
+<section id="windows"><h2><span>02</span>给相邻观测留出机动时间</h2>
+<p>六个候选窗口之间至少留出 1 分钟。枚举所有组合后，B、C、E、F 的总收益为 26，满足相邻窗口的机动约束。</p><a href="windows.pdf"><img src="windows.webp" alt="给相邻观测留出机动时间。六个候选窗口之间至少留出 1 分钟。枚举所有组合后，B、C、E、F 的总收益为 26，满足相邻窗口的机动约束。"></a>
+<footer><a href="windows.pdf">PDF</a><a href="windows.svg">SVG</a><a href="windows.png">PNG</a><a href="windows.params.json">参数 JSON</a><a href="../index.html?template=t29">模板 t29 与 Python 源码 →</a></footer></section>
+<section id="operator"><h2><span>03</span>按调用回报调整算子概率</h2>
+<p>以 0.35 为平滑系数更新四个破坏算子的权重。第三个算子在本段未被调用，权重仍为 4。归一化后，四个选择概率依次为 35.3%、16.1%、32.1%、16.5%。</p><a href="operator.pdf"><img src="operator.webp" alt="按调用回报调整算子概率。以 0.35 为平滑系数更新四个破坏算子的权重。第三个算子在本段未被调用，权重仍为 4。归一化后，四个选择概率依次为 35.3%、16.1%、32.1%、16.5%。"></a>
+<footer><a href="operator.pdf">PDF</a><a href="operator.svg">SVG</a><a href="operator.png">PNG</a><a href="operator.params.json">参数 JSON</a><a href="../index.html?template=t32">模板 t32 与 Python 源码 →</a></footer></section>
+<section id="grid"><h2><span>04</span>只计算新覆盖的网格需求</h2>
+<p>三条观测带依次获取 97、74、50 个需求单位。重叠部分只计一次，共覆盖 64 格中的 42 格，获取 221 / 275 的总需求，即 80.4%。</p><a href="grid.pdf"><img src="grid.webp" alt="只计算新覆盖的网格需求。三条观测带依次获取 97、74、50 个需求单位。重叠部分只计一次，共覆盖 64 格中的 42 格，获取 221 / 275 的总需求，即 80.4%。"></a>
+<footer><a href="grid.pdf">PDF</a><a href="grid.svg">SVG</a><a href="grid.png">PNG</a><a href="grid.params.json">参数 JSON</a><a href="../index.html?template=t33">模板 t33 与 Python 源码 →</a></footer></section>
+</main></body></html>

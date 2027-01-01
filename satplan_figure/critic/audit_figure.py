@@ -108,6 +108,35 @@ def _audit_pdf_vector(
                     "rotated": is_rotated,
                 })
 
+    # Flag long, dark, unfilled vector strokes through a label's interior.
+    # This is advisory: drawing order or a white halo can hide a crossing.
+    crossed = set()
+    for path in page.get_drawings():
+        if path.get("type") != "s" or (path.get("width") or 0) < .55:
+            continue
+        if not path.get("color") or min(path["color"]) > .68:
+            continue
+        for segment in path["items"]:
+            if segment[0] != "l":
+                continue
+            a, b = segment[1:3]
+            if max(abs(a.x-b.x), abs(a.y-b.y)) < 12:
+                continue
+            for span in spans:
+                if span["rotated"] or len(span["text"]) < 3:
+                    continue
+                x0, y0, x1, y1 = span["bbox"]
+                dx, dy = (x1-x0)*.08, (y1-y0)*.32
+                if (abs(a.y-b.y) < .15 and y0+dy < a.y < y1-dy
+                    and min(max(a.x,b.x),x1-dx)-max(min(a.x,b.x),x0+dx) >= 5) or (
+                    abs(a.x-b.x) < .15 and x0+dx < a.x < x1-dx
+                    and min(max(a.y,b.y),y1-dy)-max(min(a.y,b.y),y0+dy) >= 2):
+                    crossed.add((span["text"][:32], round(x0,1), round(y0,1)))
+    metrics["possible_stroke_crossings"] = len(crossed)
+    if crossed:
+        issues.append(AuditIssue("WARN", "POSSIBLE_STROKE_THROUGH_LABEL",
+                                 "Inspect vector lines near these labels. Move a label or reroute the connector.",
+                                 detail=str(sorted(crossed)[:4])))
     doc.close()
 
     metrics["pdf_size_mm"] = [round(pw_mm, 1), round(ph_mm, 1)]
@@ -284,7 +313,10 @@ def audit_figure(
         all_metrics.update(m_png)
         all_issues.extend(i_png)
 
-    if not (png_path and Path(png_path).exists()) and not (pdf_path and Path(pdf_path).exists()):
+    for supplied in (png_path, pdf_path):
+        if supplied and not Path(supplied).is_file():
+            all_issues.append(AuditIssue("ERROR", "FILE_NOT_FOUND", f"Missing requested file: {supplied}"))
+    if not png_path and not pdf_path:
         all_issues.append(AuditIssue("ERROR", "FILE_NOT_FOUND", "Neither PNG nor PDF file exists"))
 
     err_count = sum(1 for x in all_issues if x.severity == "ERROR")

@@ -1,0 +1,19 @@
+{
+  "rows": [
+    [
+      "footprint",
+      "windows"
+    ],
+    [
+      "repair"
+    ]
+  ],
+  "focus": "B",
+  "contrast": "D",
+  "titles": {
+    "footprint": "B footprint and slant swath geometry",
+    "windows": "Six pass windows, gaps, and raw scores",
+    "repair": "Destroy-repair states and net gains"
+  },
+  "caption": "Schematic B slant geometry and six pass windows - with AB and DE conflicts and a 1.0 minimum gap - sit above the four spatial states of one ALNS iteration. From incumbent ACD (covered 38, value 202), destroy removes A and D, leaving C; repair inserts B (marginal 97) to form BC, then E (marginal 50) to form BCE, accepted at covered 42 and value 221, a gain of 4 covered cells and 19 reward. As a feasible second-step contrast, D has raw score 89 but adds only 25 after BC (64 lost to duplicate coverage), while E adds 50 and F adds 21; A is null because it conflicts with B."
+}

@@ -1,0 +1,42 @@
+{
+  "architecture": {
+    "template": "t35_planning_feedback_architecture",
+    "live_attempts": 1,
+    "replay_score": 100.0,
+    "reference": "ar5_2211_00759_f1"
+  },
+  "windows": {
+    "template": "t29_satellite_window_assignment",
+    "live_attempts": 1,
+    "replay_score": 100.0,
+    "reference": "tpl_02_aeos_imaging_downlink_gantt",
+    "selected": "BCEF",
+    "total": 26
+  },
+  "operator": {
+    "template": "t32_alns_operator_credit",
+    "live_attempts": 1,
+    "replay_score": 100.0,
+    "reference": "ar5_2211_00759_f1",
+    "probabilities": [
+      "35.3%",
+      "16.1%",
+      "32.1%",
+      "16.5%"
+    ]
+  },
+  "grid": {
+    "template": "t33_grid_heat_swath_gain",
+    "live_attempts": 1,
+    "replay_score": 100.0,
+    "reference": "tpl_14_dggs_hexagonal_strip_decomposition",
+    "gains": [
+      97,
+      74,
+      50
+    ],
+    "total": 275,
+    "covered": 42,
+    "captured": "80.4%"
+  }
+}

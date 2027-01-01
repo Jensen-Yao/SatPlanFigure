@@ -91,7 +91,7 @@ def render(out_stem: Path, profile_id: str = "ieee-taes") -> Dict[str, Path]:
     ax2.set_xlabel("Contact Pass Elapsed Time (min)")
     ax2.set_ylabel("Received $C/N_0$ (dB-Hz)")
     ax2.set_title("Slant-Range Link Margin & AMC Tiers", fontsize=7.4, fontweight="bold")
-    ax2.legend(loc="lower right", ncol=2, frameon=True, fontsize=5.6)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=2, frameon=False, fontsize=6.1)
     add_panel_label(ax2, "b", profile_id)
 
     return save_publication_figure(fig, out_stem)

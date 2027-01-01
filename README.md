@@ -1,78 +1,114 @@
-# SatPlanFigure (v3)
+# SatPlanFigure v5
 
-**面向 Nature / Science 子刊、中科院一区 Top 期刊与顶会架构精选的卫星任务规划、星群组网及运筹优化科研图谱系统（3,000+ 幅高纯度架构与机理图库 + 28 套纯矢量 Python 模板 + 零视觉自适应布局引擎）**
+面向卫星观测规划、网格覆盖、ALNS 与资源调度的论文参考图库和 Python 绘图工具。打开 [本地画廊](docs/index.html) 可以离线检索。先看 [卫星规划交互实测](docs/mission/index.html)，可试排六条观测带和比较旧版。另有 [首轮四幅模板示例](docs/trials/index.html)。
 
-- **在线交互检索画廊 (GitHub Pages)**：<https://jensen-yao.github.io/SatPlanFigure/>
-- **核心定位**：为智能体（含**多模态 Agent** 与 **`deepseek-flash` 等纯文本代码大模型**）及科研人员提供**「3,000+ 幅经 OpenCV v3.0 几何美学门禁严选的纯架构与机理图谱 + 28 套领域专属确定性纯矢量 Python 模板 + `diagram_engine.py` 防碰撞自动换行排版引擎 + Critic PDF 几何碰撞文本硬质检」**四位一体底座。
+## 用一套数据画出观测规划机制
 
----
+[交互案例](docs/mission/index.html) 可在本地直接打开，支持切换三张实测图、放大、导出、切换旧版和自行选取条带。主图从卫星视场和地面条带一直追踪到调度结果。第二张图展示每次插入的可选分支和边际收益，第三张图对比覆盖格数和需求权重。
 
-## 一、专为纯文本大模型（如 Codex 中的 `deepseek-flash`）设计的「零视觉闭环绘图」
+案例使用合成的 8×8 需求矩阵、六个固定时间窗、1 分钟机动间隔和三次观测预算。初始 ACD 的独立收益之和为 250，扣去 48 的重复覆盖后为 202。移除 A、D 后仅剩 C，收益为 74。先插入 B，新增 97。此时 D 原值 89 中有 64 已经被覆盖，插入 D 只能新增 25。插入 E 可以新增 50，得到 BCE，净收益 221。枚举本算例的 12 组可行三元组后，BCE 收益最高。ADF 覆盖 46 格，BCE 覆盖 42 格，但前者少获得 1 单位需求。
 
-针对纯文本 API 模型无法直接“看图查重”的痛点，`SatPlanFigure v3` 构建了三层确定性护栏：
-
-1. **文本化布局蓝图（`text_blueprint`）**：执行 `satplan-figure search "ALNS" --json` 时自动输出图件分栏语法、视觉编码规范及最匹配的内置 Python 模板（`recommended_templates`），无需多模态读图即可获取顶刊结构。
-2. **防溢出声明式矢量引擎（`satplan_figure/templates/diagram_engine.py`）**：提供 `render_swimlane_architecture`、`draw_smart_box`（支持含 `$...$` LaTeX 公式的智能分词自动折行）与 `draw_ortho_arrow`（正交走廊走线），大模型仅需填入模块标题与公式字典，彻底消除手写 `(x, y)` 导致的文字出框与穿线重叠。
-3. **PDF 矢量坐标级 Critic 反馈（`satplan-figure audit`）**：通过 PyMuPDF 直接提取 PDF Type-42 文字包围盒，将任意两段文字重叠（如 `'Label A' overlaps 'Label B'`）、印刷栏宽字号偏小与边缘裁切转化为**精确 JSON 文本报错**，充当纯文本大模型的“几何眼睛”。
-
----
-
-## 二、v3.0 五重低质图清退硬门禁（`structural_gate.py`）
-
-1. **权威来源与十大方向标题纯度门禁**：严控 *Nature/Science* 子刊、中科院一区 Top / 一区 / 专业二区与顶会架构白名单，强制标题级卫星规划与运筹词干匹配，清退跨学科同名碰撞噪声。
-2. **架构与机理语义强制准入**：图注必须包含明确的架构、框架、机理、拓扑、网格剖分、条带、析取图或甘特图结构词汇；对 `Number of...`、`RMSE`、`Convergence`、`Runtime`、`Comparison of...` 等常规统计曲线一票否决。
-3. **细分组柱状图几何连通域检测**：基于 HSV 彩色连通域底边/左边对齐度分析，精准识别并剔除单轴细分组柱状图与普通水平条形图（同时保留时间轴错落排布的真实调度甘特图）。
-4. **刺眼纯原色 MATLAB/Excel 配色否决**：自动计算高饱和高明度（`S > 228, V > 215`，如 `#FF00FF` 洋红、`#00FFFF` 青色、`#FF0000` 纯红）像素占比，一票淘汰低美学粗糙配图。
-5. **单轴空白框线图剔除与 64-bit `dHash` 全局去重**：识别并清退单一矩形坐标框（面积占比 `> 48%` 且内部无结构模块）的普通二维统计图，执行全局感知哈希去重。
-
----
-
-## 三、28 套内置确定性纯矢量 Python 模板（100% 满分通过 Critic 质检）
-
-| 类别 | 模板编号与模块名 | 图件核心结构 |
-|---|---|---|
-| **系统与算法总体架构（14 套）** | `t09_grid_heatmap_system_architecture` | 四层空间网格热力驱动星地协同规划总体框架 |
-| | `t10_alns_destroy_repair_architecture` | ALNS 双算子池（$\Omega^- / \Omega^+$）、$O(1)$ 可行性校验与自适应权重反馈闭环 |
-| | `t11_branch_and_price_decomposition_flow` | 分支定价（Branch-and-Price）主问题 RMP 与并行 ESPPRC 定价子问题交互 |
-| | `t12_rolling_horizon_dynamic_replanning_arch` | 云量遥测与应急任务事件触发滚动时域（Rolling-Horizon）动态重规划架构 |
-| | `t13_sagin_space_air_ground_layered_topology` | GEO 中继–LEO 激光星群–临近空间 UAV–地面测控站四层天地一体化（SAGIN）架构 |
-| | `t15_benders_decomposition_cut_loop` | 逻辑 Benders 分解（LBBD）主问题整数分配与并行冲突核割平面生成闭环 |
-| | `t16_drl_gnn_attention_combinatorial_arch` | 异构图神经网络（HetGNN）+ 运动学可行域掩码 Pointer Attention + POMO 架构 |
-| | `t17_memetic_nsga3_pareto_framework` | 参考点引导多目标模因算法（NSGA-III + 析取图关键路径局部搜索）架构 |
-| | `t19_vns_tabu_neighborhood_shaking_flow` | 变邻域搜索（$\mathcal{N}_1 \dots \mathcal{N}_4$ 扰动）与禁忌搜索局部下降闭环机制 |
-| | `t20_time_expanded_network_flow_dag` | 时间扩展（Time-Expanded）存储-携带-转发星间流网络有向无环图（TEG） |
-| | `t23_onboard_edge_cloud_tile_filtering_flow` | 星上边缘 AI 云块剔除、ROI 小波压缩与固存多优先级下传流水线 |
-| | `t25_chromosome_encoding_decoding_schematic` | 任务排列 + 卫星时间窗双层染色体编码、POX 交叉与最早可行窗主动解码器 |
-| | `t26_lagrangian_relaxation_subgradient_arch` | 拉格朗日松弛耦合约束对偶化、并行时间索引 DP 与原问题冲突修复框架 |
-| | `t28_hyper_heuristic_llm_operator_evolution` | 跨领域屏障（Domain Barrier）双层超启发式算子选择与协同演化架构 |
-| **时空网格、星座与耦合甘特（8 套）** | `t01_grid_heatmap_sat_planning` | 区域离散网格热力场 + 多轨星下点与侧摆条带覆盖 + 边际热力捕获效率 |
-| | `t02_aeos_imaging_downlink_gantt` | 候选可见窗 + 敏捷成像条 + 机动过渡带 + TT&C/Ka 数传 + SSR/SoC 锯齿联动 |
-| | `t03_constellation_isl_ttc_net` | Walker 星座轨内/轨间激光 ISL 网格 + 主备多跳空间流 + 时延 CDF 与天线负载 |
-| | `t06_slew_vtw_disjunctive_graph` | 时间依赖姿态机动角速度锥可行域 + 工序与冲突析取图 $G=(V, C \cup D)$ |
-| | `t14_dggs_hexagonal_strip_decomposition` | 不规则多边形 ROI → 六边形 ISEA4H 网格云量加权热力 → 敏捷条带覆盖与冗余剪枝 |
-| | `t18_ttc_multi_antenna_handover_gantt` | 多地面站多天线 TT&C/Ka 切换排程甘特图（含保护间隔）+ 过境仰角与吞吐包络 |
-| | `t24_multi_satellite_cooperative_relay_timeline` | GEO 预警触发 → SAR 穿云定位 → 激光 ISL 引导 → 高分光学敏捷侧摆协同序列 |
-| | `t27_polar_azimuth_elevation_skyplot_visibility` | 地面站极坐标方位-仰角可见性天顶图（Skyplot）+ 斜距 $C/N_0$ 自适应编码切换 |
-| **高信息密度运筹统计（6 套）** | `t04_alns_operator_evolution` | ALNS 算子自适应权重轨迹 + SA 接受态阶跃跳变 + Destroy × Repair 归因矩阵 |
-| | `t05_or_dolan_more_benchmark` | Dolan–Moré 性能剖面 $\rho_s(\tau)$ + BKS 最优间隙分布 + 对数坐标扩展性 |
-| | `t07_multiobj_pareto_scheduling` | 三目标帕累托前沿投影（含 Knee 解）+ 超体积（HV）置信带 + 平行坐标图 |
-| | `t08_mse_policy_phase_diagram` | 管理科学二维解析最优分发策略占优相图 + 期望净效用切面包络 |
-| | `t21_raincloud_ablation_statistical_panel` | 半小提琴+箱线+散点雨云图（Raincloud）+ 模块渐进消融增益瀑布图（替代普通柱状图） |
-| | `t22_parameter_sensitivity_contour_surface` | 二维联合超参数鲁棒盆地与星地容量扩展等高响应曲面（替代单线灵敏度图） |
-
----
-
-## 四、快速上手
+这是一次指定破坏集合和贪心修复的可复核演示。它没有模拟完整轨道和传感器动力学，也不能说明一般 ALNS 搜索可以保证最优。原始单独的时间窗示例以固定单任务收益为目标，两例的收益不可直接比较。
 
 ```powershell
-cd E:\GoFigure\SatPlanFigure
-pip install -e .
-
-# 1. 检索结构参考图并同时输出给 DeepSeek/Codex 使用的文本布局蓝图与推荐模板
-satplan-figure search "ALNS destroy repair" --kind structural --limit 4
-satplan-figure templates
-
-# 2. 渲染任意内置纯矢量模板并自动执行 Critic 几何质检
-satplan-figure render t12_rolling_horizon_dynamic_replanning_arch --out outputs/fig_replan --profile ieee-taes
-satplan-figure audit --png outputs/fig_replan.png --pdf outputs/fig_replan.pdf --profile ieee-taes
+satplan-figure search --recent --journal-only --limit 6
+satplan-figure search ALNS --alns-direct --journal-only --limit 5
+satplan-figure params t36_satellite_strip_repair > mission.json
+satplan-figure compose --spec examples/recorded/mission_planning.json --out outputs/replayed
+satplan-figure compose "Compare the incumbent with the repaired plan and explain duplicate coverage" --data mission.json --reference paper_2206_10178_f2
+python -m examples.design_mission
 ```
+
+`compose` 无 `--live` 和 `--spec` 时仅展示提示词。添加 `--live` 后，模型接收任务描述、由本地程序算出的数值和指定参考图的公开信息。模型可以从九种子图中选择、组合和排序，指定重点条带、对比对象、标题和图注。Python 将相同的局部实例传给全部子图，拒绝非法编号和不适用的版式。所有测量值和决策路径都由本地计算生成。默认不更改原始输入。JSON 图注仍需作者核实，特别是数字和因果判断。修改输入后请重新编排，避免沿用旧数据的文字。
+
+[实测编排记录](examples/recorded) 保存模型答复。[渲染程序](satplan_figure/mission_plate.py) 和 [算例](satplan_figure/templates/_mission_data.py) 可以独立修改。三套示例方案均经过 DeepSeek Harness 实际调用。首个请求曾超时。第三幅图首次返回了不适用的比较编号，明确参数类型并重试后才通过。
+
+## 本次整理
+
+当前版本含 1,761 幅论文参考图和 38 套可执行模板。论文图中 619 幅有期刊出版记录，1,142 幅归入预印本类别。期刊记录里也有使用授权作者稿作为图源的条目。同一篇论文可以贡献多幅图。期刊分层沿用项目选刊表，无法替代相应年份的中科院分区核查。
+
+| 重点 | 论文图 | 其中期刊图 | 可核对的示例 |
+|---|---:|---:|---|
+| 卫星任务规划 | 207 | 195 | [大区域调度与重采样，IEEE TAES](https://doi.org/10.1109/taes.2022.3205565) · [移动目标调度，AST](https://doi.org/10.1016/j.ast.2026.113899) |
+| ALNS | 74 | 72 | [Q-learning 与 ALNS，EJOR](https://doi.org/10.1016/j.ejor.2025.12.036) · [调度机制，COR](https://doi.org/10.1016/j.cor.2023.106351) |
+| 网格剖分、条带覆盖与空间权重 | 37 | 37 | [区域目标离散与联合覆盖](https://doi.org/10.3390/rs16010194) · [UVEX 加权覆盖](https://doi.org/10.1088/1538-3873/adcfc6) |
+
+主题之间有重叠。网格专题中，UVEX 的图 3、图 5 体现天空定位概率与加权覆盖，适合借鉴空间权重到观测选择的表达方法。其观测对象是天文事件。其余条目提供网格几何、条带覆盖等环节的参考，不能从图中推断地面需求权重。地球观测示例中的热力值须由研究者提供。
+
+第二轮从 469 幅候选中再次排除 70 幅，5 幅升级来源信息，新增 394 幅期刊图。它们来自 198 篇论文，其中 174 篇此前未收录。按项目分级，新增的 2 幅来自 Communications Physics，31 幅属于一区 Top 组，17 幅属于一区组，182 幅属于二区组，162 幅来自其他期刊。图源包括出版商版本和公开授权的作者稿，不能将整批图片都当作顶刊图。见 [新增与来源升级清单](data/curation_v5.json)。
+
+新图中有 118 幅标记卫星任务规划、62 幅关联 ALNS、16 幅标记网格与条带覆盖。ALNS 关联图中有 13 幅在图注中明确提及该方法。点击“图注明示 ALNS”可查全库直接证据，点击“本轮新增”可单看第二轮结果。其他新增覆盖任务编排、遥感成像、组网、星间路由与运筹优化等相邻主题。
+
+首轮以提交 `b15e11d` 的 3,102 幅论文图为基线，移出 1,825 幅，另从 43 篇论文增加 90 幅，并恢复 7 幅旧图的有效图注。新增中有 11 幅归入本项目的一区 Top 组，5 幅归入一区组，69 幅归入二区组，5 幅为其他期刊。详见 [逐项清单](data/curation_v4.json) 和 [参考图元数据](data/harvested_raw.json)。
+
+| 移出原因 | 数量 |
+|---|---:|
+| 缩略图复核未通过，例如普通统计图、残缺图、近重复和缺少结构信息的图片 | 600 |
+| 缺乏可信原图注，包括用标题拼接的图注 | 431 |
+| 与研究方向不符 | 427 |
+| 无法可靠确定领域 | 253 |
+| 缺乏结构或机理证据 | 94 |
+| 柱形几何或统计图注检查未通过 | 20 |
+
+筛选会有误判。较早条目的筛选分数仅供排序。新增人工筛选条目不赋予虚构的质量分数。图像与论文权利由各作者及出版方保留。请核对作者、图号、出版版本与原始许可，尤其注意 NC、ND、SA 和未指定再使用条款的作者稿。本项目的 MIT 许可只覆盖自有代码。引用参考图时保留来源，用自己的数据和研究过程重绘。
+
+## 安装与检索
+
+在包含 `data/` 与 `docs/` 的仓库根目录使用 Python 3.11 或更新版本，以可编辑模式安装。网页也可直接打开，无需运行服务器。
+
+```powershell
+python -m pip install -e .
+satplan-figure search ALNS --journal-only --limit 4
+satplan-figure search --topic grid-heatmap-planning --journal-only --limit 5
+satplan-figure search --id paper_2412_09090_f2 --json
+satplan-figure templates --topic sat-mission-planning
+```
+
+`text_blueprint.measured_layout` 从每张预览图估算前景范围、空白分隔、分区、局部矩形和配色。坐标从左上角起算，以图宽和图高归一化。它不能读取箭头语义或恢复论文数据。结合原文图注、`layout_notes` 与实际方法验证设计。
+
+## 38 套 Python 模板
+
+前 28 套覆盖卫星成像与数传、星群拓扑、滚动重排、ALNS、分解算法和多目标评估。可从 [模板目录](satplan_figure/templates) 复制脚本并调整。新增的十套均支持 JSON 参数。
+
+| 名称 | 输入与适用范围 |
+|---|---|
+| `t29_satellite_window_assignment` | 4–8 个固定成像区间，固定机动间隔，枚举无冲突的最大收益组合 |
+| `t30_stereo_pass_geometry` | 高度、两个离轴角和时间差，局地平面几何示意 |
+| `t31_alns_destroy_repair_routes` | 平面节点、待移除节点下标，逐步演示路线破坏与修复 |
+| `t32_alns_operator_credit` | 四个算子的权重、调用次数、得分、平滑系数，未调用者保留原权重 |
+| `t33_grid_heat_swath_gain` | 8×8 非负需求矩阵，离散斜向条带，最多三次贪心选择，覆盖重叠只计一次 |
+| `t34_grid_priority_refinement` | 8×8 热力与云概率矩阵，按阈值细分区域 |
+| `t35_planning_feedback_architecture` | 四个阶段、各三步、一个反馈回路。标题、步骤和反馈为可打印英文，长度上限依次为 20、24、45 |
+| `t36_satellite_strip_repair` | 视场投影、时间轴与四次覆盖状态 |
+| `t37_alns_marginal_choice` | 候选分支图、重叠扣减及累计收益 |
+| `t38_swath_coverage_tradeoff` | 六条轨迹及所有可行的三窗组合 |
+
+```powershell
+satplan-figure params t33_grid_heat_swath_gain --guide
+satplan-figure params t33_grid_heat_swath_gain > grid.json
+satplan-figure render t33_grid_heat_swath_gain --params grid.json --out outputs/grid
+satplan-figure audit --png outputs/grid.png --pdf outputs/grid.pdf --profile nature-science
+```
+
+模板默认参数均为示例。按实际问题编辑 JSON 后再用于论文。可选印刷规范包括 `nature-science`、`ieee-taes`、`informs-ejor`、`cn-top`。排版检查包括可选文本、字号、文字碰撞、页边、分辨率和潜在线条穿字。通过检查后，仍需核查连线语义、单位、公式、模型假设和真实数据。
+
+## 单模板 DeepSeek Harness 工作流
+
+`design` 默认仅打印提示词。传入 `--live` 后，本地已配置的 `dsh headless` 会收到任务、可选数据、模板约束及指定参考图的图注与布局。不要将密钥放入命令、JSON 或项目。仅向服务提交允许外传的内容。定量模板需提供完整字段，返回数据有变化时会拒绝。程序只接受白名单模板名和 JSON 参数，不运行模型生成的代码。验证失败最多补充一次纠错请求。
+
+```powershell
+satplan-figure design "Plan cloud-discounted demand, feasible strips, ALNS repair, downlink and residual feedback" --reference paper_2206_10178_f5 --live --out outputs/framework
+satplan-figure design "Show marginal demand captured by successive swaths" --data grid.json --live --out outputs/coverage
+python -m examples.verify_trials
+```
+
+最后一条命令在本机重放 [四次实测的模型答复](examples/recorded)，独立核对收益、网格余量、算子概率与关键步骤，结果在 `outputs/replay`。运行 `python -m examples.deepseek_trials` 会对尚无输出的案例发起新的收费请求，输入均为演示数据。单张图的已验证方案和可重绘参数分别保存在 `.plan.json` 和 `.params.json`。
+
+## 维护
+
+```powershell
+python -m satplan_figure build-gallery
+python -m unittest discover -s tests -v
+```
+
+构建从 `data/harvested_raw.json` 读取记录，校验排除清单、图注、文件校验值和模板质检，再同步离线网页和 SQLite 全文索引。修改模板后可加 `--rerender` 重新渲染全部模板。历史批量采集脚本的结果只是候选项，入库需核对实际图像、原始图注、版本与许可。技能入口在 [SKILL.md](skill/satplan-figure/SKILL.md)。
