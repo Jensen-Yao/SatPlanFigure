@@ -39,8 +39,11 @@ def build_catalog_and_index(project_root: Path, re_render_templates: bool = Fals
             if (docs_dir / img_rel).exists():
                 harvested.append(item)
 
-    # 2. Build template entries & copy clean Python source into docs/templates_src/
+    # 2. Build template entries & copy clean Python source + diagram_engine into docs/templates_src/
     tpl_pkg_dir = project_root / "satplan_figure" / "templates"
+    for helper_py in ("diagram_engine.py", "style_kit.py"):
+        if (tpl_pkg_dir / helper_py).exists():
+            shutil.copy2(tpl_pkg_dir / helper_py, tpl_src_dir / helper_py)
     template_entries: List[Dict[str, object]] = []
     for meta in list_templates():
         tid = meta["id"]

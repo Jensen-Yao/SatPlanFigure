@@ -377,7 +377,7 @@
       }
       linksHtml += `<a class="link-btn" href="${escapeHtml(fig.image)}" target="_blank" rel="noopener">打开高清图件</a>`;
       els.agentPromptText.textContent =
-        `请使用 satplan-figure 技能读取参考图 docs/${fig.image}（${fig.journal}, ${fig.year}，类型：${typeMeta.label}），借鉴其模块拓扑层次与视觉编码布局，结合我的研究内容重新绘制纯矢量图并通过 satplan-figure audit 硬质检。`;
+        `请使用 satplan-figure 技能检索参考图 ${fig.id}（satplan-figure search --query "${fig.id}" --json，${fig.journal}, ${fig.year}，类型：${typeMeta.label}），依据其 text_blueprint 布局蓝图与推荐纯矢量模板（支持视觉时可同时读取 docs/${fig.image}），结合我的研究内容重新绘制纯矢量图并通过 satplan-figure audit 硬质检（0 文字碰撞）。`;
       els.modalCodeBlock.hidden = true;
     }
     els.modalLinks.innerHTML = linksHtml;
@@ -541,7 +541,7 @@
     const structCnt = st.structural_figures ?? state.figures.filter((x) => x.is_structural).length;
     const structPct = st.structural_percentage ?? Math.round((structCnt * 100) / Math.max(1, state.figures.length));
     els.statStruct.textContent = `${structCnt} (${structPct}%)`;
-    els.statTpl.textContent = st.verified_templates ?? 11;
+    els.statTpl.textContent = st.verified_templates ?? 28;
     els.statJournals.textContent = st.distinct_journals ?? "--";
 
     bindEvents();

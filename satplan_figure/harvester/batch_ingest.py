@@ -77,7 +77,10 @@ OFFTOPIC_VETO_RE = re.compile(
     r"face\s+recognition|person\s+re-identification|talking\s+head|avatar|text-to-image|text-to-video|photo\s+editing|image\s+editing|"
     r"speech\s+recognition|audio\s+generation|music\s+generation|sentiment|jailbreak|backdoor\s+attack\w*|question\s+answering|"
     r"zero-shot\s+information\s+extraction|machine\s+translation|masked\s+autoencoder|"
-    r"kitchen|household|tabletop|grasping|dexterous|robotic\s+manipulation|multi-task\s+manipulation|humanoid|quadruped"
+    r"kitchen|household|tabletop|grasping|dexterous|robotic\s+manipulation|multi-task\s+manipulation|humanoid|quadruped|"
+    r"malaria|parasite\w*|plasmodium|schizogony|solar\s+wind|coronal\s+mass|\bcme\b|eddy|eddies|beaufort\s+sea|"
+    r"tidal\s+amplitude\w*|earthquake\w*|tectonic\w*|volcan\w*|memristor|photovoltaic|\bpv\s+plant\w*|kaiC|"
+    r"quorum\s+sensing|gene\s+regulatory|phylogenet\w*|paleoclimate|sediment\w*|mineral\w*"
     r")\b",
     re.IGNORECASE,
 )
@@ -205,6 +208,7 @@ def _process_one_candidate(args: Tuple[Dict[str, object], str]) -> Optional[Dict
         "width": w,
         "height": h,
         "quality_score": audit.score,
+        "v3_audited": True,
         "dhash": dhash,
         "visual_metrics": {
             "module_boxes": audit.module_boxes,
@@ -248,6 +252,20 @@ def run_batch_ingest(project_root: Path) -> Dict[str, object]:
                 if p_img.exists():
                     p_img.unlink()
                 continue
+            # Re-verify against v3.0 Ultra-Clean Structural & Aesthetic Gate if not already v3_audited!
+            if not it.get("v3_audited"):
+                re_audit = evaluate_figure_structure_and_quality(
+                    p_img, caption=caption, paper_title=title, require_high_design=True
+                )
+                if not re_audit.passed:
+                    purged_offtopic += 1
+                    rejected_ids.add(str(it["id"]))
+                    p_img.unlink()
+                    continue
+                it["figure_type"] = it.get("forced_figure_type") or re_audit.figure_type
+                it["is_structural"] = re_audit.is_structural
+                it["quality_score"] = re_audit.score
+                it["v3_audited"] = True
             topics = classify_topics(f"{title} {title} {caption}")
             it["topics"] = (topics or infer_fallback_topics(title, caption, journal))[:4]
             it["dhash"] = _compute_dhash(p_img)

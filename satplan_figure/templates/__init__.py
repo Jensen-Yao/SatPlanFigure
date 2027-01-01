@@ -1,9 +1,9 @@
-"""Registry of deterministic publication-grade templates for SatPlanFigure."""
+"""Registry of 28 deterministic publication-grade pure-vector templates for SatPlanFigure v3."""
 
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Callable, Dict, List
+from typing import Dict, List
 
 from . import (
     t01_grid_heatmap_sat_planning,
@@ -17,17 +17,52 @@ from . import (
     t09_grid_heatmap_system_architecture,
     t10_alns_destroy_repair_architecture,
     t11_branch_and_price_decomposition_flow,
+    t12_rolling_horizon_dynamic_replanning_arch,
+    t13_sagin_space_air_ground_layered_topology,
+    t14_dggs_hexagonal_strip_decomposition,
+    t15_benders_decomposition_cut_loop,
+    t16_drl_gnn_attention_combinatorial_arch,
+    t17_memetic_nsga3_pareto_framework,
+    t18_ttc_multi_antenna_handover_gantt,
+    t19_vns_tabu_neighborhood_shaking_flow,
+    t20_time_expanded_network_flow_dag,
+    t21_raincloud_ablation_statistical_panel,
+    t22_parameter_sensitivity_contour_surface,
+    t23_onboard_edge_cloud_tile_filtering_flow,
+    t24_multi_satellite_cooperative_relay_timeline,
+    t25_chromosome_encoding_decoding_schematic,
+    t26_lagrangian_relaxation_subgradient_arch,
+    t27_polar_azimuth_elevation_skyplot_visibility,
+    t28_hyper_heuristic_llm_operator_evolution,
 )
 
+# Ordered with pure-vector system/algorithm architectures & spatiotemporal schematics first
 _MODULES = [
     t09_grid_heatmap_system_architecture,
     t10_alns_destroy_repair_architecture,
     t11_branch_and_price_decomposition_flow,
+    t12_rolling_horizon_dynamic_replanning_arch,
+    t13_sagin_space_air_ground_layered_topology,
+    t14_dggs_hexagonal_strip_decomposition,
+    t15_benders_decomposition_cut_loop,
+    t16_drl_gnn_attention_combinatorial_arch,
+    t17_memetic_nsga3_pareto_framework,
+    t18_ttc_multi_antenna_handover_gantt,
+    t19_vns_tabu_neighborhood_shaking_flow,
+    t20_time_expanded_network_flow_dag,
+    t23_onboard_edge_cloud_tile_filtering_flow,
+    t24_multi_satellite_cooperative_relay_timeline,
+    t25_chromosome_encoding_decoding_schematic,
+    t26_lagrangian_relaxation_subgradient_arch,
+    t27_polar_azimuth_elevation_skyplot_visibility,
+    t28_hyper_heuristic_llm_operator_evolution,
     t01_grid_heatmap_sat_planning,
     t02_aeos_imaging_downlink_gantt,
     t03_constellation_isl_ttc_net,
     t06_slew_vtw_disjunctive_graph,
     t04_alns_operator_evolution,
+    t21_raincloud_ablation_statistical_panel,
+    t22_parameter_sensitivity_contour_surface,
     t05_or_dolan_more_benchmark,
     t07_multiobj_pareto_scheduling,
     t08_mse_policy_phase_diagram,

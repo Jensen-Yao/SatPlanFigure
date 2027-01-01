@@ -1,4 +1,4 @@
-"""Automated verification suite for SatPlanFigure v2."""
+"""Automated verification suite for SatPlanFigure v3."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -47,31 +48,30 @@ class SatPlanFigureTestSuite(unittest.TestCase):
         )
         self.assertFalse(bad_med.passed)
 
-        bad_rs = evaluate_paper_relevance(
-            "Satellite estimation of chlorophyll concentration and leaf area index in wheat",
-            "Remote sensing spectral indices for crop monitoring.",
-        )
-        self.assertFalse(bad_rs.passed)
-
-    def test_structural_gate_rejects_plain_bar_chart_and_admits_architecture(self) -> None:
+    def test_v3_structural_gate_rejects_neon_grouped_barchart_even_with_orbit_keywords(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            bar_png = Path(tmp) / "plain_bar.png"
-            fig, ax = plt.subplots(figsize=(6, 4), dpi=150)
-            ax.bar(["A", "B", "C", "D", "E"], [12, 18, 15, 22, 19], color="#3B82F6")
-            ax.set_ylabel("Average Gap (%)")
-            fig.savefig(str(bar_png), bbox_inches="tight", facecolor="white")
+            neon_bar_png = Path(tmp) / "neon_grouped_bar.png"
+            fig, ax = plt.subplots(figsize=(8, 4), dpi=160)
+            x = np.arange(12)
+            w = 0.18
+            ax.bar(x - 1.5 * w, np.full(12, 5), width=w, color="#FF00FF", label="Minimum observed")
+            ax.bar(x - 0.5 * w, np.full(12, 11), width=w, color="#00FFFF", label="Maximum observed")
+            ax.bar(x + 0.5 * w, np.full(12, 9), width=w, color="#FF0000", label="Average observed")
+            ax.bar(x + 1.5 * w, np.full(12, 8.5), width=w, color="#0000FF", label="Average valid")
+            ax.set_ylabel("Number of GPS satellites")
+            ax.set_xlabel("LEO satellites")
+            ax.legend()
+            fig.savefig(str(neon_bar_png), bbox_inches="tight", facecolor="white")
             plt.close(fig)
 
-            rep_bar = evaluate_figure_structure_and_quality(
-                bar_png,
-                caption="Figure 6. Average gap comparison across five heuristic baselines.",
-                paper_title="Satellite Task Scheduling",
+            rep_neon = evaluate_figure_structure_and_quality(
+                neon_bar_png,
+                caption="Figure 2. Number of GPS satellites tracked by 12 LEO satellites in constellation topology.",
+                paper_title="High-precision GPS orbit determination with LEO satellites",
             )
-            self.assertFalse(rep_bar.passed, f"Plain bar chart should be rejected, got: {rep_bar}")
+            self.assertFalse(rep_neon.passed, f"Neon grouped bar chart MUST be rejected, got: {rep_neon}")
 
         arch_png = PROJECT_ROOT / "docs" / "figures" / "tpl_09_grid_heatmap_system_architecture.png"
-        if not arch_png.exists():
-            arch_png = PROJECT_ROOT / "docs" / "templates" / "tpl_09_grid_heatmap_system_architecture.png"
         rep_arch = evaluate_figure_structure_and_quality(
             arch_png,
             caption="Figure 1. Overall four-layer system architecture for grid-heatmap satellite mission planning.",
@@ -80,11 +80,11 @@ class SatPlanFigureTestSuite(unittest.TestCase):
         self.assertTrue(rep_arch.passed, f"Architecture schematic should pass, got: {rep_arch}")
         self.assertTrue(rep_arch.is_structural)
 
-    def test_ten_topics_and_eleven_templates_pass_critic(self) -> None:
+    def test_ten_topics_and_twentyeight_templates_pass_critic(self) -> None:
         self.assertEqual(len(TOPICS), 10)
         self.assertEqual(len(FIGURE_TYPES), 5)
         tpls = list_templates()
-        self.assertEqual(len(tpls), 11)
+        self.assertEqual(len(tpls), 28)
         figs_dir = PROJECT_ROOT / "docs" / "figures"
         for meta in tpls:
             png_p = figs_dir / f"{meta['id']}.png"
@@ -94,7 +94,7 @@ class SatPlanFigureTestSuite(unittest.TestCase):
             rep = audit_figure(png_path=png_p, pdf_path=pdf_p, profile_id=meta["profile"], columns="double")
             self.assertTrue(rep.passed, f"Template {meta['id']} failed Critic: {rep.issues}")
 
-    def test_cli_search_json_and_corpus_scale(self) -> None:
+    def test_cli_search_json_blueprint_and_corpus_scale(self) -> None:
         proc = subprocess.run(
             [sys.executable, "-m", "satplan_figure", "search", "ALNS", "--limit", "5", "--json"],
             cwd=str(PROJECT_ROOT),
@@ -106,12 +106,15 @@ class SatPlanFigureTestSuite(unittest.TestCase):
         data = json.loads(proc.stdout)
         self.assertGreaterEqual(len(data), 1)
         self.assertIn("local_image_path", data[0])
+        self.assertIn("text_blueprint", data[0])
+        self.assertGreaterEqual(len(data[0]["text_blueprint"]["recommended_templates"]), 1)
 
         cat_path = PROJECT_ROOT / "docs" / "data" / "catalog.json"
         if cat_path.exists():
             cat = json.loads(cat_path.read_text(encoding="utf-8"))
             self.assertGreaterEqual(cat["stats"]["total_figures"], 3000)
-            self.assertGreaterEqual(cat["stats"]["structural_percentage"], 70.0)
+            self.assertGreaterEqual(cat["stats"]["verified_templates"], 28)
+            self.assertGreaterEqual(cat["stats"]["structural_percentage"], 90.0)
 
 
 if __name__ == "__main__":

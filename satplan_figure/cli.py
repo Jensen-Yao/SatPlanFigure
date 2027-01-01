@@ -20,6 +20,53 @@ from .templates import list_templates, render_template
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
+def _build_text_blueprint(obj: Dict[str, object]) -> Dict[str, object]:
+    """Generate a structured text-only layout & template blueprint for non-vision LLMs (e.g., DeepSeek-Flash)."""
+    ft = str(obj.get("figure_type") or "algorithm-framework")
+    tps = list(obj.get("topics") or [])
+    matched_tpls = []
+    for tmeta in list_templates():
+        overlap = len(set(tps) & set(tmeta["topics"]))
+        same_ft = 2 if tmeta["figure_type"] == ft else 0
+        matched_tpls.append((same_ft + overlap, tmeta["name"], tmeta["title"]))
+    matched_tpls.sort(reverse=True)
+    top_tpls = [{"template": m[1], "title": m[2]} for m in matched_tpls[:3]]
+
+    grammar_map = {
+        "algorithm-framework": (
+            "Use satplan_figure.templates.diagram_engine.render_swimlane_architecture or draw_smart_box + "
+            "draw_ortho_arrow. Auto-wraps text & $math$ inside rounded module boxes; route feedback loops "
+            "along dedicated outer margins so arrows never cross boxes."
+        ),
+        "network-architecture": (
+            "Use horizontal altitude/tier bands (GEO -> LEO ISL Mesh -> Air/UAV -> Ground TT&C) or "
+            "time-expanded DAG columns (t_1..t_K); distinguish laser ISL, S-band telecommand, and Ka downlink "
+            "with distinct line styles and restrained palette (#1E40AF, #1D7874, #B45309, #C53030)."
+        ),
+        "spatiotemporal-grid": (
+            "Pair 2-3 coordinated panels: (a) spatial ROI / hexagonal or square DGGS demand heatmap + "
+            "sub-satellite ground tracks + roll-tilted swath strips, (b) polar skyplot or attitude slew cone, "
+            "(c) marginal heat capture efficiency."
+        ),
+        "schedule-gantt": (
+            "Stack coupled vertically-shared time axes (sharex=True): upper panel draws hollow dashed "
+            "candidate VTW boxes, solid execution bars, and hatched slew/antenna guard intervals; lower panel "
+            "plots continuous onboard SSR memory sawtooth & battery SoC or pass elevation curves."
+        ),
+        "benchmark-pareto": (
+            "NEVER plot single-axis plain bar charts. Use multi-panel Raincloud (half-violin + IQR box + "
+            "instance jitter) + ablation waterfall (t21), Dolan-More performance profiles (t05), 2D joint "
+            "response contour surfaces (t22), or 3D Pareto projection + parallel coordinates (t07)."
+        ),
+    }
+    return {
+        "figure_type": ft,
+        "layout_grammar": grammar_map.get(ft, grammar_map["algorithm-framework"]),
+        "recommended_templates": top_tpls,
+        "zero_vision_qa_cmd": "satplan-figure audit --png <out>.png --pdf <out>.pdf --profile nature-science",
+    }
+
+
 def _cmd_search(args: argparse.Namespace) -> int:
     db_path = PROJECT_ROOT / "data" / "satplan_figures.sqlite"
     if not db_path.exists():
@@ -76,6 +123,7 @@ def _cmd_search(args: argparse.Namespace) -> int:
         obj["local_image_path"] = str(abs_img)
         if obj.get("template_code_url"):
             obj["local_template_code_path"] = str(PROJECT_ROOT / "docs" / obj["template_code_url"])
+        obj["text_blueprint"] = _build_text_blueprint(obj)
         results.append(obj)
 
     if args.json:
@@ -83,15 +131,20 @@ def _cmd_search(args: argparse.Namespace) -> int:
     else:
         print(f"Found {len(results)} figure(s) in SatPlanFigure:")
         for idx, it in enumerate(results, 1):
+            bp = it["text_blueprint"]
+            rec_names = ", ".join(x["template"] for x in bp["recommended_templates"])
             print(
                 f"[{idx}] {it['id']} | tier={it['journal_tier']} | type={it['figure_type']} | score={it['quality_score']}\n"
-                f"    Journal : {it['journal']} ({it['year']}) [{it['license']}]\n"
-                f"    Title   : {it['title']}\n"
-                f"    Topics  : {', '.join(it.get('topics', []))}\n"
-                f"    Image   : {it['local_image_path']}"
+                f"    Journal   : {it['journal']} ({it['year']}) [{it['license']}]\n"
+                f"    Title     : {it['title']}\n"
+                f"    Caption   : {str(it.get('caption', ''))[:160]}\n"
+                f"    Topics    : {', '.join(it.get('topics', []))}\n"
+                f"    Image     : {it['local_image_path']}\n"
+                f"    Blueprint : {bp['layout_grammar']}\n"
+                f"    Best Tpls : {rec_names}"
             )
             if it.get("local_template_code_path"):
-                print(f"    Code    : {it['local_template_code_path']}")
+                print(f"    Code      : {it['local_template_code_path']}")
     return 0
 
 
@@ -218,7 +271,7 @@ def main() -> int:
     p_har.set_defaults(func=_cmd_harvest)
 
     p_bld = sub.add_parser("build-gallery", help="Compile catalog.json, catalog.js, and SQLite FTS5 index")
-    p_bld.add_argument("--rerender", action="store_true", help="Re-render all 11 built-in templates")
+    p_bld.add_argument("--rerender", action="store_true", help="Re-render all 28 built-in templates")
     p_bld.set_defaults(func=_cmd_build_gallery)
 
     args = parser.parse_args()

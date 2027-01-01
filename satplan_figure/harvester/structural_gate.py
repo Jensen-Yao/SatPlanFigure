@@ -1,11 +1,14 @@
-"""OpenCV + Semantic Structural Figure Gate for SatPlanFigure v2.1.
+"""OpenCV + Semantic Ultra-Clean Structural Figure Gate for SatPlanFigure v3.0.
 
-Strictly enforces high design density:
-1. PRIORITIZES System Frameworks, Algorithm Architectures (ALNS, Branch-and-Price,
-   DRL-OR), 3D/2D Spatiotemporal Orbit-Grid-Heatmap Schematics, Constellation ISL
-   Topologies, and Multi-Resource Coupled Gantt Schedules.
-2. REJECTS mundane single-axis bar charts, simple line/convergence curves, boxplots,
-   monochrome tables, pseudocode blocks, low-resolution thumbnails, and sparse plots.
+Zero-tolerance extermination of low-quality / mundane charts:
+1. REQUIRES explicit architectural, framework, schematic, workflow, topology,
+   spatiotemporal orbit/grid/swath, decomposition, or Gantt diagram semantics.
+2. VETOES metric/statistical captions ("Number of...", "RMSE", "Convergence",
+   "Runtime", "Performance comparison of the proposed framework", etc.).
+3. REJECTS garish pure-RGB / neon MATLAB & Excel plots (high HSV S>228, V>215 ratio).
+4. REJECTS thin & thick grouped vertical bar charts and common-left-baseline horizontal
+   bar charts via HSV color connected-component alignment (while preserving staggered Gantt charts).
+5. REJECTS single-axis 2D plot boxes (1 dominant axis frame >48% of canvas with sparse interior).
 """
 
 from __future__ import annotations
@@ -21,38 +24,54 @@ from PIL import Image
 
 from ..taxonomy import classify_figure_type
 
-# Word-boundary regex for true structural / architectural / spatial / Gantt diagrams
-RE_STRUCTURAL_STRONG = re.compile(
+RE_ANY_DIAGRAM_WORD = re.compile(
     r"\b("
-    r"framework|architecture|overall|overview|schematic|illustration|mechanism|"
-    r"workflow|pipeline|procedure|diagram|structure|system\s+model|scenario|"
-    r"problem\s+description|conceptual|encoding|chromosome|destroy|repair|"
-    r"operator\s+pool|decomposition|benders|branch[- ]and[- ]price|column\s+generation|"
-    r"disjunctive\s+graph|bipartite|topology|constellation|inter[- ]satellite|"
-    r"ground\s+track|swath|observation\s+strip|strip\s+planning|discrete\s+global\s+grid|"
-    r"dggs|heatmap|heat\s+map|footprint|field\s+of\s+view|attitude\s+slew|"
-    r"visible\s+time\s+window|gantt|timeline|tt&c|relay\s+satellite|multi[- ]layer"
+    r"framework|architecture|schematic|overview|overall|workflow|pipeline|flowchart|"
+    r"block\s+diagram|conceptual|diagram|structure|system\s+model|network\s+model|graph\s+model|"
+    r"mechanism|illustration|encoding|chromosome|destroy|repair|operator\s+pool|operator\s+design|"
+    r"decomposition|branch[- ]and[- ]price|column\s+generation|benders|disjunctive|bipartite|"
+    r"time[- ]expanded|topology|constellation|inter[- ]satellite|ground\s+track|swath|"
+    r"observation\s+strip|strip\s+planning|strip\s+decomposition|discrete\s+global\s+grid|\bdggs\b|"
+    r"heatmap|heat\s+map|tessellation|footprint|field\s+of\s+view|attitude\s+slew|gantt|timeline|"
+    r"handover\s+strategy|handover\s+process|state\s+transition|phase\s+diagram|skyplot"
     r")\b",
     re.IGNORECASE,
 )
 
-# Cues indicating routine experimental metric plots (rejected unless multi-panel composite)
-RE_ROUTINE_CHART = re.compile(
+RE_METRIC_VETO = re.compile(
     r"\b("
-    r"average\s+gap|avg\.?\s+gap|optimality\s+gap|convergence\s+curve|convergence\s+comparison|"
-    r"convergence\s+of|cpu\s+time|computation\s+time|running\s+time|runtime|"
-    r"box\s*plot|bar\s+chart|histogram\s+of|ablation\s+study|parameter\s+sensitivity|"
-    r"sensitivity\s+analysis|hyperparameter|learning\s+curve|training\s+loss|reward\s+curve|"
-    r"wilcoxon|standard\s+deviation|acceptance\s+rate|average\s+e2e\s+latency|"
-    r"influence\s+of\s+[a-z]+\s+on|impact\s+of\s+[a-z]+\s+on|effect\s+of\s+[a-z]+\s+on|"
-    r"comparison\s+of\s+online|comparison\s+of\s+the\s+average"
+    r"number\s+of|percentage\s+of|proportion\s+of|rmse\b|mae\b|mse\b|cdf\b|ecdf\b|"
+    r"error\w*\s+of|position\s+error\w*|orbit\s+error\w*|residual\w*|"
+    r"throughput\s+vs|latency\s+vs|delay\s+vs|outage\s+probability|ber\b|sinr\b|snr\b|"
+    r"spectral\s+efficiency|sum\s+rate|convergence\s+curve\w*|convergence\s+behavior|"
+    r"convergence\s+performance|convergence\s+comparison|convergence\s+of|"
+    r"computation\s+time|cpu\s+time|running\s+time|runtime|execution\s+time|"
+    r"training\s+curve|learning\s+curve|reward\s+curve|loss\s+curve|"
+    r"average\s+gap|avg\.?\s+gap|optimality\s+gap|cost\s+comparison|"
+    r"performance\s+comparison|performance\s+evaluation\s+of|comparison\s+of\s+different|"
+    r"comparison\s+between|comparison\s+with|comparison\s+of\s+the\s+average|"
+    r"impact\s+of|effect\s+of|influence\s+of|sensitivity\s+analysis|parameter\s+sensitivity|"
+    r"ablation\s+study|box\s*plot|bar\s+chart|histogram|wilcoxon|standard\s+deviation"
     r")\b",
+    re.IGNORECASE,
+)
+
+RE_FIG1_OVERVIEW_OVERRIDE = re.compile(
+    r"^(?:fig\.?|figure)\s*1\b[^.]{0,120}\b(overview|overall\s+framework|system\s+architecture|schematic|workflow|pipeline)\b",
     re.IGNORECASE,
 )
 
 REJECT_CAPTION_PREFIXES = (
-    "table ", "tab.", "tab ", "algorithm ", "alg.", "supplementary table",
-    "appendix table", "lemma ", "theorem ", "proof ",
+    "table ",
+    "tab.",
+    "tab ",
+    "algorithm ",
+    "alg.",
+    "supplementary table",
+    "appendix table",
+    "lemma ",
+    "theorem ",
+    "proof ",
 )
 
 
@@ -81,7 +100,6 @@ def clean_text(s: str) -> str:
 
 
 def save_compact_gallery_webp(src_path: Path, dst_webp: Path, max_width: int = 1180) -> Tuple[int, int]:
-    """Save crisp, storage-efficient WebP (~50-80 KB per figure) suitable for 3,000+ figure gallery."""
     dst_webp.parent.mkdir(parents=True, exist_ok=True)
     with Image.open(src_path) as im:
         if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
@@ -107,33 +125,31 @@ def evaluate_figure_structure_and_quality(
     fig_number_hint: int = 0,
     require_high_design: bool = True,
 ) -> StructuralAudit:
-    """Combined NLP + OpenCV geometric gate that eliminates plain bar/line plots."""
+    """v3.0 Combined Semantic + OpenCV Geometric & Aesthetic Gate."""
     cleaned_cap = clean_text(caption)
     low_cap = cleaned_cap.lower()
 
     if low_cap.startswith(REJECT_CAPTION_PREFIXES):
         return StructuralAudit(False, 0, "", False, 0, 0, 0, 0, 0, 0, "Table/algorithm block")
 
-    if any(bad in low_cap for bad in ("photograph of the author", "biography", "hardware testbed photo")):
-        return StructuralAudit(False, 0, "", False, 0, 0, 0, 0, 0, 0, "Author/hardware photo")
+    if any(bad in low_cap for bad in ("photograph of", "biography", "hardware testbed photo", "experimental setup photo")):
+        return StructuralAudit(False, 0, "", False, 0, 0, 0, 0, 0, 0, "Photograph")
 
-    struct_matches = RE_STRUCTURAL_STRONG.findall(cleaned_cap)
-    struct_hits = len(struct_matches)
-    routine_matches = RE_ROUTINE_CHART.findall(cleaned_cap)
-    routine_hits = len(routine_matches)
+    diag_matches = RE_ANY_DIAGRAM_WORD.findall(cleaned_cap)
+    struct_hits = len(diag_matches)
+    metric_hit = RE_METRIC_VETO.search(cleaned_cap)
+
+    if require_high_design:
+        if metric_hit and not RE_FIG1_OVERVIEW_OVERRIDE.search(cleaned_cap):
+            return StructuralAudit(False, 0, "", False, 0, 0, 0, 0, 0, 0, f"Metric/statistical plot veto ({metric_hit.group(0)})")
+        if struct_hits == 0:
+            return StructuralAudit(False, 0, "", False, 0, 0, 0, 0, 0, 0, "No architectural/diagram cue in caption")
 
     if fig_number_hint == 0:
         m_num = re.match(r"^(?:fig\.?|figure)\s*(\d+)\b", low_cap)
         if m_num:
             fig_number_hint = int(m_num.group(1))
     early_fig_bonus = 9.0 if (1 <= fig_number_hint <= 3) else (3.0 if fig_number_hint == 4 else 0.0)
-
-    # Routine single-metric plot caption without strong structural terminology -> reject!
-    if require_high_design and routine_hits >= 1 and struct_hits == 0:
-        return StructuralAudit(
-            False, 0, "", False, 0, 0, 0, 0, 0, 0,
-            f"Rejected routine statistical plot ({routine_matches[0]})"
-        )
 
     try:
         with Image.open(image_path) as im:
@@ -148,159 +164,166 @@ def evaluate_figure_structure_and_quality(
         return StructuralAudit(False, 0, "", False, 0, 0, 0, 0, 0, 0, f"Unreadable image: {exc}")
 
     h, w, _ = rgb.shape
-    if w < 520 or h < 250 or (w * h) < 190_000:
+    if w < 600 or h < 270 or (w * h) < 230_000:
         return StructuralAudit(False, 0, "", False, w, h, 0, 0, 0, 0, f"Low resolution ({w}x{h})")
 
     aspect = w / float(h)
-    if aspect < 0.34 or aspect > 3.9:
+    if aspect < 0.36 or aspect > 3.8:
         return StructuralAudit(False, 0, "", False, w, h, 0, 0, 0, 0, f"Extreme aspect ({aspect:.2f})")
 
-    scale = min(1.0, 900.0 / float(w))
+    scale = min(1.0, 820.0 / float(w))
     sw, sh = max(120, int(round(w * scale))), max(80, int(round(h * scale)))
     small = cv2.resize(rgb, (sw, sh), interpolation=cv2.INTER_AREA)
 
     # 1. White ratio & dark photo rejection
     white_mask = (small[:, :, 0] > 238) & (small[:, :, 1] > 238) & (small[:, :, 2] > 238)
     white_ratio = float(np.mean(white_mask))
-    if white_ratio > 0.895:
-        return StructuralAudit(False, 0, "", False, w, h, 0, 0, white_ratio, 0, f"Too sparse/empty ({white_ratio:.2f})")
-    if white_ratio < 0.12:
+    if white_ratio > 0.885:
+        return StructuralAudit(False, 0, "", False, w, h, 0, 0, white_ratio, 0, f"Too sparse ({white_ratio:.2f})")
+    if white_ratio < 0.14:
         return StructuralAudit(False, 0, "", False, w, h, 0, 0, white_ratio, 0, f"Full-bleed dark photo ({white_ratio:.2f})")
 
-    # 2. Hue diversity & colorfulness
+    # 2. Hue diversity & Garish Neon MATLAB/Gnuplot Veto!
     hsv = cv2.cvtColor(small, cv2.COLOR_RGB2HSV)
-    colorful_pixels = (hsv[:, :, 1] > 38) & (hsv[:, :, 2] > 45)
-    colorful_ratio = float(np.mean(colorful_pixels))
+    colorful_pixels = (hsv[:, :, 1] > 40) & (hsv[:, :, 2] > 45)
+    colorful_count = int(np.sum(colorful_pixels))
+    colorful_ratio = colorful_count / float(sw * sh)
+
+    if require_high_design and colorful_count > 200:
+        neon_pixels = (hsv[:, :, 1] > 228) & (hsv[:, :, 2] > 215)
+        neon_ratio = float(np.sum(neon_pixels)) / float(colorful_count)
+        if neon_ratio > 0.42:
+            return StructuralAudit(
+                False, 0, "", False, w, h, 0, 0, white_ratio, 0,
+                f"Garish pure-RGB/neon MATLAB palette (neon_ratio={neon_ratio:.2f})"
+            )
 
     hue_clusters = 0
-    if np.any(colorful_pixels):
+    if colorful_count > 0:
         hues = hsv[:, :, 0][colorful_pixels]
         hist, _ = np.histogram(hues, bins=12, range=(0, 180))
-        total_px = sw * sh
-        hue_clusters = int(np.sum(hist > (total_px * 0.0032)))
+        hue_clusters = int(np.sum(hist > (sw * sh * 0.0032)))
 
     rg = small[:, :, 0].astype(np.float32) - small[:, :, 1].astype(np.float32)
     yb = 0.5 * (small[:, :, 0].astype(np.float32) + small[:, :, 1].astype(np.float32)) - small[:, :, 2].astype(np.float32)
     colorfulness = float(np.sqrt(np.std(rg) ** 2 + np.std(yb) ** 2) + 0.3 * np.sqrt(np.mean(rg) ** 2 + np.mean(yb) ** 2))
+    if colorfulness < 11.0 or (hue_clusters <= 1 and colorful_ratio < 0.032):
+        return StructuralAudit(False, 0, "", False, w, h, 0, hue_clusters, white_ratio, 0, "Monochrome/table or single-hue plot")
 
-    if colorfulness < 10.0 or (hue_clusters <= 1 and colorful_ratio < 0.03):
-        return StructuralAudit(
-            False, 0, "", False, w, h, 0, hue_clusters, white_ratio, 0,
-            f"Monochrome/table or single-hue plot (colorfulness={colorfulness:.1f}, hues={hue_clusters})"
-        )
+    # 3. Solid Vertical & Common-Baseline Horizontal Bar Chart Detector (catches thin 3px grouped bars too!)
+    if require_high_design:
+        num_labels, _, cstats, _ = cv2.connectedComponentsWithStats(colorful_pixels.astype(np.uint8), connectivity=4)
+        v_bottoms = []
+        h_lefts = []
+        for i in range(1, num_labels):
+            cx, cy, cw, ch, area = cstats[i]
+            fill = area / float(max(1, cw * ch))
+            if fill >= 0.68:
+                if cw >= 3 and ch >= int(sh * 0.08) and ch > cw * 1.45 and cw < int(sw * 0.12):
+                    v_bottoms.append(cy + ch)
+                elif ch >= 4 and cw >= int(sw * 0.08) and cw > ch * 1.8 and ch < int(sh * 0.10):
+                    h_lefts.append(cx)
 
-    # 3. Sharpness
+        if len(v_bottoms) >= 5:
+            arr = np.array(v_bottoms)
+            best_aligned = max(int(np.sum(np.abs(arr - b) <= sh * 0.025)) for b in arr)
+            if best_aligned >= 5 and (best_aligned / float(len(arr))) >= 0.48:
+                return StructuralAudit(False, 0, "", False, w, h, 0, hue_clusters, white_ratio, 0, f"Rejected vertical bar chart (bars={best_aligned})")
+
+        # Distinguish common-left-axis horizontal bar chart from staggered Gantt chart!
+        if len(h_lefts) >= 5 and "gantt" not in low_cap:
+            arr_l = np.array(h_lefts)
+            best_left = max(int(np.sum(np.abs(arr_l - l0) <= sw * 0.02)) for l0 in arr_l)
+            if best_left >= 5 and (best_left / float(len(arr_l))) >= 0.72:
+                return StructuralAudit(False, 0, "", False, w, h, 0, hue_clusters, white_ratio, 0, f"Rejected horizontal bar chart (bars={best_left})")
+
+    # 4. Sharpness
     gray = cv2.cvtColor(small, cv2.COLOR_RGB2GRAY)
     sharpness = float(cv2.Laplacian(gray, cv2.CV_32F).var())
-    if sharpness < 90.0:
+    if sharpness < 105.0:
         return StructuralAudit(False, 0, "", False, w, h, 0, hue_clusters, white_ratio, sharpness, "Blurry image")
 
-    # 4. Suppress faint gray background gridlines BEFORE contour extraction!
+    # 5. Single-Axis 2D Plot Box Detector + Structural Module Box Count
     degridded = gray.copy()
     faint_grid_mask = (gray > 205) & (hsv[:, :, 1] < 28)
     degridded[faint_grid_mask] = 255
 
     edges = cv2.Canny(degridded, 60, 160)
-    kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
-    closed = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, kernel)
-    contours, _ = cv2.findContours(closed, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
+    closed = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3)))
 
+    ext_cnts, _ = cv2.findContours(closed, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     canvas_area = float(sw * sh)
-    module_boxes = 0
-    vertical_bars_bottoms = []
-    large_frames = 0
+    max_ext_frac = 0.0
+    med_ext_boxes = 0
+    for c in ext_cnts:
+        _, _, bw, bh = cv2.boundingRect(c)
+        fr = (bw * bh) / canvas_area
+        if fr > max_ext_frac:
+            max_ext_frac = fr
+        if 0.008 <= fr <= 0.28:
+            med_ext_boxes += 1
 
-    for cnt in contours:
-        x, y, cw, ch = cv2.boundingRect(cnt)
-        box_area = float(cw * ch)
-        frac = box_area / canvas_area
-        if frac >= 0.25:
-            large_frames += 1
-        if 0.0020 <= frac <= 0.24 and cw >= 18 and ch >= 14:
+    if require_high_design and max_ext_frac > 0.48 and med_ext_boxes <= 2 and white_ratio > 0.74:
+        return StructuralAudit(
+            False, 0, "", False, w, h, med_ext_boxes, hue_clusters, white_ratio, sharpness,
+            "Rejected single-axis 2D plot box"
+        )
+
+    tree_cnts, _ = cv2.findContours(closed, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
+    module_boxes = 0
+    for cnt in tree_cnts:
+        _, _, cw, ch = cv2.boundingRect(cnt)
+        frac = (cw * ch) / canvas_area
+        if 0.0022 <= frac <= 0.24 and cw >= 18 and ch >= 14:
             module_boxes += 1
-            if ch > cw * 1.35 and frac < 0.08:
-                vertical_bars_bottoms.append(y + ch)
 
     ink = degridded < 225
     mx, my = sw // 2, sh // 2
-    q_densities = [
-        float(np.mean(ink[:my, :mx])),
-        float(np.mean(ink[:my, mx:])),
-        float(np.mean(ink[my:, :mx])),
-        float(np.mean(ink[my:, mx:])),
-    ]
-    active_quadrants = sum(1 for d in q_densities if d > 0.055)
-
-    # Detect plain single-baseline bar chart
-    is_plain_barchart = False
-    if len(vertical_bars_bottoms) >= 4:
-        arr_b = np.array(vertical_bars_bottoms)
-        med_b = np.median(arr_b)
-        aligned_frac = float(np.mean(np.abs(arr_b - med_b) < (sh * 0.025)))
-        if aligned_frac > 0.62 and struct_hits == 0:
-            is_plain_barchart = True
+    active_quadrants = sum(
+        1
+        for d in (
+            float(np.mean(ink[:my, :mx])),
+            float(np.mean(ink[:my, mx:])),
+            float(np.mean(ink[my:, :mx])),
+            float(np.mean(ink[my:, mx:])),
+        )
+        if d > 0.055
+    )
 
     if require_high_design:
-        if is_plain_barchart:
+        if module_boxes < 6 or active_quadrants < 3:
             return StructuralAudit(
                 False, 0, "", False, w, h, module_boxes, hue_clusters, white_ratio, sharpness,
-                "Rejected plain single-baseline bar chart"
+                f"Low structural density (modules={module_boxes}, quads={active_quadrants})"
             )
-        if white_ratio > 0.83 and module_boxes < 14 and struct_hits < 2:
+        if white_ratio > 0.82 and module_boxes < 14:
             return StructuralAudit(
                 False, 0, "", False, w, h, module_boxes, hue_clusters, white_ratio, sharpness,
-                f"Rejected sparse simple chart (white={white_ratio:.2f}, modules={module_boxes})"
-            )
-        if module_boxes < 7 and struct_hits == 0:
-            return StructuralAudit(
-                False, 0, "", False, w, h, module_boxes, hue_clusters, white_ratio, sharpness,
-                f"Low structural component count (modules={module_boxes})"
-            )
-        if active_quadrants < 3 and struct_hits == 0:
-            return StructuralAudit(
-                False, 0, "", False, w, h, module_boxes, hue_clusters, white_ratio, sharpness,
-                "Sparse unbalanced single-region plot"
+                f"Sparse plot (white={white_ratio:.2f}, modules={module_boxes})"
             )
 
     fig_type = classify_figure_type(cleaned_cap, paper_title)
-    if struct_hits >= 1 and fig_type == "benchmark-pareto":
-        # Re-route structural captions away from benchmark-pareto
-        if any(w in low_cap for w in ("grid", "swath", "strip", "orbit", "ground track", "heatmap", "slew", "footprint")):
+    if fig_type == "benchmark-pareto":
+        if any(w_cue in low_cap for w_cue in ("grid", "swath", "strip", "orbit", "ground track", "heatmap", "slew", "footprint", "skyplot", "dggs")):
             fig_type = "spatiotemporal-grid"
-        elif any(w in low_cap for w in ("constellation", "topology", "inter-satellite", "network", "ground station", "tt&c", "relay")):
+        elif any(w_cue in low_cap for w_cue in ("constellation", "topology", "inter-satellite", "network", "ground station", "tt&c", "relay")):
             fig_type = "network-architecture"
-        elif any(w in low_cap for w in ("gantt", "timeline", "time window")):
+        elif any(w_cue in low_cap for w_cue in ("gantt", "timeline", "time window")):
             fig_type = "schedule-gantt"
         else:
             fig_type = "algorithm-framework"
 
-    is_structural = fig_type in (
-        "algorithm-framework",
-        "network-architecture",
-        "spatiotemporal-grid",
-        "schedule-gantt",
-    )
-
-    # For remaining benchmark-pareto figures, enforce strict multi-panel / dense information requirement
-    if require_high_design and not is_structural:
-        if module_boxes < 18 or hue_clusters < 3 or white_ratio > 0.78:
-            return StructuralAudit(
-                False, 0, fig_type, False, w, h, module_boxes, hue_clusters, white_ratio, sharpness,
-                f"Rejected ordinary benchmark plot (boxes={module_boxes}, hues={hue_clusters}, white={white_ratio:.2f})"
-            )
+    is_structural = fig_type != "benchmark-pareto"
 
     mod_score = min(28.0, module_boxes * 1.1)
     hue_score = min(18.0, hue_clusters * 3.0)
     sharp_score = min(16.0, (min(sharpness, 2200.0) / 2200.0) * 16.0)
-    sem_score = min(22.0, struct_hits * 5.0 + early_fig_bonus + (6.0 if is_structural else 0.0))
+    sem_score = min(22.0, struct_hits * 5.5 + early_fig_bonus + 6.0)
     quad_score = active_quadrants * 4.0
 
     total_score = round(min(99.5, mod_score + hue_score + sharp_score + sem_score + quad_score), 1)
-    if total_score < 68.0:
-        return StructuralAudit(
-            False, total_score, fig_type, is_structural, w, h, module_boxes, hue_clusters, white_ratio, sharpness,
-            f"Design richness score {total_score} < 68.0"
-        )
+    if total_score < 70.0:
+        return StructuralAudit(False, total_score, fig_type, is_structural, w, h, module_boxes, hue_clusters, white_ratio, sharpness, f"Score {total_score} < 70.0")
 
     return StructuralAudit(
         True,
@@ -313,5 +336,5 @@ def evaluate_figure_structure_and_quality(
         hue_clusters,
         round(white_ratio, 3),
         round(sharpness, 1),
-        "Passed structural & aesthetic gate",
+        "Passed v3.0 ultra-clean structural gate",
     )
